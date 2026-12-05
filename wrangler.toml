@@ -53,16 +53,19 @@ COMPANY_BRAND = "galbay"
 [[d1_databases]]
 binding = "DB_FIT"
 database_name = "vz_fit_db"
-database_id = "REPLACE_WITH_VZ_FIT_DB_UUID"
+database_id = "5e722088-1b7d-4058-b3a0-9f68b2bd50da"
 
 [[d1_databases]]
 binding = "DB_HEALTH"
 database_name = "vz_health_db"
-database_id = "REPLACE_WITH_VZ_HEALTH_DB_UUID"
+database_id = "c9bebe31-b751-45f6-b98b-e197ea79e7ab"
 # === END AUTO-PROVISIONED MODULAR D1 SHARDS ===
 
 # Dedicated Edge Cache KV for Official Health RSS & Open-Meteo Air Quality snapshots
 # Create via: npx wrangler kv namespace create vzfithealth-cache-kv
-# [[kv_namespaces]]
-# binding = "FIT_HEALTH_CACHE_KV"
-# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+ [[kv_namespaces]]
+ binding = "FIT_HEALTH_CACHE_KV"
+ id = "ae7771b67d8d4bc2bff904ea422eaf62"
+
+
+
