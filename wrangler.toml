@@ -1,0 +1,68 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "vzfithealth"
+main = "cloudflare/worker-fit-health.mjs"
+compatibility_date = "2026-03-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# Required by @opennextjs/cloudflare for self-invocation & Cron cache warm-up
+[[services]]
+binding = "WORKER_SELF_REFERENCE"
+service = "vzfithealth"
+
+# 2-in-1 Multi-Host Routes on zone vz.gay (non-conflicting with *.vz.gay wildcard proxy)
+routes = [
+  { pattern = "fit.vz.gay/*", zone_name = "vz.gay" },
+  { pattern = "health.vz.gay/*", zone_name = "vz.gay" }
+]
+
+# Scheduled Cron Trigger every 15 minutes to warm Official Health RSS & Open-Meteo caches
+[triggers]
+crons = ["*/15 * * * *"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[limits]
+cpu_ms = 30000
+
+[vars]
+APP_FIT_DOMAIN = "fit.vz.gay"
+APP_HEALTH_DOMAIN = "health.vz.gay"
+VZ_ECOSYSTEM_URL = "https://vz.gay"
+VZ_GREEN_URL = "https://green.vz.gay"
+AUTH0_DOMAIN = "accounts.vz.gay"
+NEXT_PUBLIC_AUTH0_DOMAIN = "accounts.vz.gay"
+NEXT_PUBLIC_AUTH0_CLIENT_ID = "PqjsixbM2v5m1x9BWakveyXx8GuXj0Im"
+COMPANY_NAME = "PT Galeri Langkah Bahagia Yuwana"
+COMPANY_BRAND = "galbay"
+
+# ==============================================================================
+# Cloudflare D1 Multi-Database Bindings (2 × 10 GB = 20 GB Capacity, APAC)
+# Arsitektur 1 Aplikasi = 1 Database (selaras vzrtc, vzdesk & vzbuilder):
+#   1. DB_FIT    -> vz_fit_db    (fit.vz.gay: BMI, workouts, connectors, meals, sports timeline)
+#   2. DB_HEALTH -> vz_health_db (health.vz.gay: recovery timeline, replies, wellness check-ins, saved RSS)
+#
+# Cara otomatis via CLI (APAC): jalankan `node scripts/provision-d1.mjs`
+# Atau via Cloudflare Dashboard -> Storage & Databases -> D1 -> Create (APAC), lalu tempel UUID:
+# === BEGIN AUTO-PROVISIONED MODULAR D1 SHARDS ===
+[[d1_databases]]
+binding = "DB_FIT"
+database_name = "vz_fit_db"
+database_id = "REPLACE_WITH_VZ_FIT_DB_UUID"
+
+[[d1_databases]]
+binding = "DB_HEALTH"
+database_name = "vz_health_db"
+database_id = "REPLACE_WITH_VZ_HEALTH_DB_UUID"
+# === END AUTO-PROVISIONED MODULAR D1 SHARDS ===
+
+# Dedicated Edge Cache KV for Official Health RSS & Open-Meteo Air Quality snapshots
+# Create via: npx wrangler kv namespace create vzfithealth-cache-kv
+# [[kv_namespaces]]
+# binding = "FIT_HEALTH_CACHE_KV"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"

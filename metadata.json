@@ -1,0 +1,6 @@
+{
+  "name": "VZ Fit & VZ Health",
+  "description": "2-in-1 Fitness & Public Health ecosystem for fit.vz.gay (BMI/IMT tracker, daily workout hub, wearable sync, outdoor air readiness) and health.vz.gay (official health ministry RSS aggregator & recovery support community timeline) built for Cloudflare Workers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
