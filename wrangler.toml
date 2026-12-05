@@ -4,6 +4,13 @@ main = "cloudflare/worker-fit-health.mjs"
 compatibility_date = "2026-03-01"
 compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
 
+# 2-in-1 Multi-Host Zone Routes on zone vz.gay
+# MUST stay at top-level BEFORE any [table] or [[array]] headers in TOML!
+routes = [
+  { pattern = "fit.vz.gay/*", zone_name = "vz.gay" },
+  { pattern = "health.vz.gay/*", zone_name = "vz.gay" }
+]
+
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
@@ -12,12 +19,6 @@ binding = "ASSETS"
 [[services]]
 binding = "WORKER_SELF_REFERENCE"
 service = "vzfithealth"
-
-# 2-in-1 Multi-Host Routes on zone vz.gay (non-conflicting with *.vz.gay wildcard proxy)
-routes = [
-  { pattern = "fit.vz.gay/*", zone_name = "vz.gay" },
-  { pattern = "health.vz.gay/*", zone_name = "vz.gay" }
-]
 
 # Scheduled Cron Trigger every 15 minutes to warm Official Health RSS & Open-Meteo caches
 [triggers]
