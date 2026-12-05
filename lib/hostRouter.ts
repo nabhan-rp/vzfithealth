@@ -47,10 +47,32 @@ export function resolvePortalFromRequest(input: {
   }
 
   const pathname = (input.pathname ?? '').trim().toLowerCase();
-  if (pathname === '/health' || pathname.startsWith('/health/')) {
+  if (
+    pathname === '/health' ||
+    pathname.startsWith('/health/') ||
+    pathname === '/feeds' ||
+    pathname.startsWith('/feeds/') ||
+    pathname === '/recovery' ||
+    pathname.startsWith('/recovery/') ||
+    pathname === '/checkin' ||
+    pathname.startsWith('/checkin/') ||
+    pathname === '/directory' ||
+    pathname.startsWith('/directory/')
+  ) {
     return { host: HEALTH_HOST, service: 'health', explicitMatch: true };
   }
-  if (pathname === '/fit' || pathname.startsWith('/fit/')) {
+  if (
+    pathname === '/fit' ||
+    pathname.startsWith('/fit/') ||
+    pathname === '/bmi' ||
+    pathname.startsWith('/bmi/') ||
+    pathname === '/workouts' ||
+    pathname.startsWith('/workouts/') ||
+    pathname === '/connectors' ||
+    pathname.startsWith('/connectors/') ||
+    pathname === '/community' ||
+    pathname.startsWith('/community/')
+  ) {
     return { host: FIT_HOST, service: 'fit', explicitMatch: true };
   }
 

@@ -1,8 +1,7 @@
-import { VzFitHealthShell } from '@/components/VzFitHealthShell';
-import { fetchOutdoorEnvironmentReadiness } from '@/lib/environmentMonitor';
-import { aggregateOfficialHealthFeeds } from '@/lib/rssParser';
-import { buildPortalJsonLd, getPortalBrandMeta } from '@/lib/serviceBrand';
 import type { Metadata } from 'next';
+import { PortalOverviewHub } from '@/components/PortalOverviewHub';
+import { fetchOutdoorEnvironmentReadiness } from '@/lib/environmentMonitor';
+import { buildPortalJsonLd, getPortalBrandMeta } from '@/lib/serviceBrand';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,10 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function FitPortalPage() {
-  const [initialEnvironment, initialFeeds] = await Promise.all([
-    fetchOutdoorEnvironmentReadiness('jakarta'),
-    aggregateOfficialHealthFeeds(),
-  ]);
+  const initialEnvironment = await fetchOutdoorEnvironmentReadiness('jakarta');
   const jsonLd = buildPortalJsonLd(brand);
 
   return (
@@ -27,11 +23,7 @@ export default async function FitPortalPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <VzFitHealthShell
-        initialPortal="fit"
-        initialEnvironment={initialEnvironment}
-        initialFeeds={initialFeeds}
-      />
+      <PortalOverviewHub portal="fit" initialEnvironment={initialEnvironment} />
     </>
   );
 }

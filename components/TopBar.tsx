@@ -1,54 +1,49 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { LogIn, Menu, X } from 'lucide-react';
 import type { VzAuthUser } from '@/lib/auth0Config';
+import { getModuleRoutesForPortal, isNavHrefActive } from '@/lib/routeMap';
 import type { Language, PortalService } from '@/lib/types';
-
-export interface NavItem {
-  id: string;
-  labelId: string;
-  labelEn: string;
-}
-
-export const FIT_NAV_ITEMS: NavItem[] = [
-  { id: 'overview', labelId: 'Dasbor', labelEn: 'Dashboard' },
-  { id: 'bmi', labelId: 'BMI & Tubuh', labelEn: 'BMI & Body' },
-  { id: 'workouts', labelId: 'Latihan', labelEn: 'Workouts' },
-  { id: 'connectors', labelId: 'Konektor', labelEn: 'Connectors' },
-  { id: 'community', labelId: 'Komunitas', labelEn: 'Community' },
-];
-
-export const HEALTH_NAV_ITEMS: NavItem[] = [
-  { id: 'overview', labelId: 'Ringkasan', labelEn: 'Overview' },
-  { id: 'feeds', labelId: 'Berita RSS', labelEn: 'Health RSS' },
-  { id: 'recovery', labelId: 'Pemulihan', labelEn: 'Recovery' },
-  { id: 'checkin', labelId: 'Check-in', labelEn: 'Check-in' },
-  { id: 'directory', labelId: 'Direktori', labelEn: 'Directory' },
-];
 
 interface TopBarProps {
   portal: PortalService;
   lang: Language;
-  activeSection: string;
+  pathname: string;
+  homeHref: string;
   authUser: VzAuthUser | null;
   authLoading: boolean;
-  onSelectSection: (sectionId: string) => void;
   onOpenAccountModal: () => void;
 }
 
 export function TopBar({
   portal,
   lang,
-  activeSection,
+  pathname,
+  homeHref,
   authUser,
   authLoading,
-  onSelectSection,
   onOpenAccountModal,
 }: TopBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const navItems = portal === 'fit' ? FIT_NAV_ITEMS : HEALTH_NAV_ITEMS;
-  const brandTitle = portal === 'fit' ? 'VZ Fit' : 'VZ Health';
+  const moduleRoutes = getModuleRoutesForPortal(portal);
+  const brandTitle = portal === 'fit' ? 'fit.vz.gay' : 'health.vz.gay';
+
+  const navLinks = [
+    {
+      id: 'overview',
+      href: homeHref,
+      labelId: 'Beranda',
+      labelEn: 'Overview',
+    },
+    ...moduleRoutes.map((route) => ({
+      id: route.id,
+      href: route.path,
+      labelId: route.labelId,
+      labelEn: route.labelEn,
+    })),
+  ];
 
   const accentBtnClass =
     portal === 'fit'
@@ -64,37 +59,33 @@ export function TopBar({
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single-line Brand Wordmark */}
-        <a
-          href={portal === 'fit' ? '/?portal=fit' : '/?portal=health'}
-          onClick={(e) => {
-            e.preventDefault();
-            onSelectSection('overview');
-          }}
+        <Link
+          href={homeHref}
           className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
         >
           {brandTitle}
-        </a>
+        </Link>
 
-        {/* Zone 2: 5 clean single-line navigation links */}
+        {/* Zone 2: 5 real Next.js App Router single-line links */}
         <nav
           aria-label={lang === 'id' ? 'Navigasi Utama' : 'Primary Navigation'}
           className="hidden md:flex items-center gap-6"
         >
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
+          {navLinks.map((item) => {
+            const isActive = isNavHrefActive(pathname, item.href, portal);
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() => onSelectSection(item.id)}
-                className={`py-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className={`py-1.5 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                   isActive
                     ? activeNavClass
                     : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent'
                 }`}
               >
                 {lang === 'id' ? item.labelId : item.labelEn}
-              </button>
+              </Link>
             );
           })}
         </nav>
@@ -105,7 +96,9 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenAccountModal}
-              aria-label={lang === 'id' ? 'Buka pengaturan akun vz.gay' : 'Open vz.gay account modal'}
+              aria-label={
+                lang === 'id' ? 'Buka pengaturan akun vz.gay' : 'Open vz.gay account modal'
+              }
               className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {authUser.picture ? (
@@ -160,16 +153,14 @@ export function TopBar({
           aria-label={lang === 'id' ? 'Navigasi Seluler' : 'Mobile Navigation'}
           className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-3 flex flex-col gap-1"
         >
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
+          {navLinks.map((item) => {
+            const isActive = isNavHrefActive(pathname, item.href, portal);
             return (
-              <button
+              <Link
                 key={item.id}
-                type="button"
-                onClick={() => {
-                  onSelectSection(item.id);
-                  setMobileOpen(false);
-                }}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                aria-current={isActive ? 'page' : undefined}
                 className={`text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive
                     ? portal === 'fit'
@@ -179,7 +170,7 @@ export function TopBar({
                 }`}
               >
                 {lang === 'id' ? item.labelId : item.labelEn}
-              </button>
+              </Link>
             );
           })}
         </nav>

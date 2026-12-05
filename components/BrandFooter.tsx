@@ -1,21 +1,29 @@
 'use client';
 
+import Link from 'next/link';
+import { getModuleRoutesForPortal } from '@/lib/routeMap';
 import type { Language, PortalService } from '@/lib/types';
 
 interface BrandFooterProps {
   portal: PortalService;
   lang: Language;
+  homeHref: string;
   onSwitchPortal: (next: PortalService) => void;
 }
 
-export function BrandFooter({ portal, lang, onSwitchPortal }: BrandFooterProps) {
+export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFooterProps) {
+  const routes = getModuleRoutesForPortal(portal);
+
   return (
     <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs text-slate-600 dark:text-slate-400">
-        <div className="md:col-span-5 space-y-2.5">
-          <p className="font-display text-sm font-bold text-slate-900 dark:text-white">
+        <div className="md:col-span-4 space-y-2.5">
+          <Link
+            href={homeHref}
+            className="font-display text-sm font-bold text-slate-900 dark:text-white hover:underline"
+          >
             {portal === 'fit' ? 'VZ Fit (fit.vz.gay)' : 'VZ Health (health.vz.gay)'}
-          </p>
+          </Link>
           <p className="leading-relaxed max-w-md">
             {lang === 'id'
               ? 'Layanan 2-in-1 kebugaran, pelacakan BMI/IMT, portal berita RSS kesehatan resmi, dan linimasa komunitas pemulihan dalam satu monorepo Cloudflare Workers di ekosistem vz.gay.'
@@ -28,7 +36,42 @@ export function BrandFooter({ portal, lang, onSwitchPortal }: BrandFooterProps) 
 
         <div className="md:col-span-3 space-y-2">
           <h3 className="font-semibold text-slate-900 dark:text-white">
-            {lang === 'id' ? 'Portal 2-in-1 & Ekosistem VZ' : '2-in-1 Portals & VZ Ecosystem'}
+            {portal === 'fit'
+              ? lang === 'id'
+                ? 'Halaman VZ Fit'
+                : 'VZ Fit Pages'
+              : lang === 'id'
+                ? 'Halaman VZ Health'
+                : 'VZ Health Pages'}
+          </h3>
+          <ul className="space-y-1.5">
+            <li>
+              <Link
+                href={homeHref}
+                className="hover:text-slate-900 dark:hover:text-white hover:underline"
+              >
+                {lang === 'id' ? 'Beranda' : 'Overview'}
+              </Link>
+            </li>
+            {routes.map((route) => (
+              <li key={route.id}>
+                <Link
+                  href={route.path}
+                  className="hover:text-slate-900 dark:hover:text-white hover:underline"
+                >
+                  {lang === 'id' ? route.labelId : route.labelEn}{' '}
+                  <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                    {route.path}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="md:col-span-2 space-y-2">
+          <h3 className="font-semibold text-slate-900 dark:text-white">
+            {lang === 'id' ? 'Ekosistem VZ' : 'VZ Ecosystem'}
           </h3>
           <ul className="space-y-1.5">
             <li>
@@ -37,7 +80,7 @@ export function BrandFooter({ portal, lang, onSwitchPortal }: BrandFooterProps) 
                 onClick={() => onSwitchPortal('fit')}
                 className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
               >
-                VZ Fit · fit.vz.gay
+                fit.vz.gay
               </button>
             </li>
             <li>
@@ -46,7 +89,7 @@ export function BrandFooter({ portal, lang, onSwitchPortal }: BrandFooterProps) 
                 onClick={() => onSwitchPortal('health')}
                 className="hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
               >
-                VZ Health · health.vz.gay
+                health.vz.gay
               </button>
             </li>
             <li>
@@ -56,7 +99,7 @@ export function BrandFooter({ portal, lang, onSwitchPortal }: BrandFooterProps) 
                 rel="noopener noreferrer"
                 className="hover:text-slate-900 dark:hover:text-white hover:underline"
               >
-                VZ Green · green.vz.gay
+                green.vz.gay
               </a>
             </li>
             <li>
@@ -66,15 +109,15 @@ export function BrandFooter({ portal, lang, onSwitchPortal }: BrandFooterProps) 
                 rel="noopener noreferrer"
                 className="hover:text-slate-900 dark:hover:text-white hover:underline"
               >
-                {lang === 'id' ? 'Direktori Layanan vz.gay' : 'vz.gay Service Directory'}
+                vz.gay
               </a>
             </li>
           </ul>
         </div>
 
-        <div className="md:col-span-4 space-y-2">
+        <div className="md:col-span-3 space-y-2">
           <h3 className="font-semibold text-slate-900 dark:text-white">
-            {lang === 'id' ? 'Indeks SEO & Crawler AI' : 'SEO & AI Crawler Discovery'}
+            {lang === 'id' ? 'Indeks SEO & Crawler AI' : 'SEO & AI Crawler'}
           </h3>
           <ul className="grid grid-cols-2 gap-1.5 font-mono">
             <li>

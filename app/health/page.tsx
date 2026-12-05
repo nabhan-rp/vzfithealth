@@ -1,8 +1,8 @@
-import { VzFitHealthShell } from '@/components/VzFitHealthShell';
+import type { Metadata } from 'next';
+import { PortalOverviewHub } from '@/components/PortalOverviewHub';
 import { fetchOutdoorEnvironmentReadiness } from '@/lib/environmentMonitor';
 import { aggregateOfficialHealthFeeds } from '@/lib/rssParser';
 import { buildPortalJsonLd, getPortalBrandMeta } from '@/lib/serviceBrand';
-import type { Metadata } from 'next';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,8 +27,8 @@ export default async function HealthPortalPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <VzFitHealthShell
-        initialPortal="health"
+      <PortalOverviewHub
+        portal="health"
         initialEnvironment={initialEnvironment}
         initialFeeds={initialFeeds}
       />

@@ -24,6 +24,22 @@ test('2-in-1 multi-host router resolves fit.vz.gay and health.vz.gay accurately'
     resolvePortalFromRequest({ hostHeader: 'localhost:3000', pathname: '/health' }).service,
     'health'
   );
+  assert.equal(
+    resolvePortalFromRequest({ hostHeader: 'localhost:3000', pathname: '/feeds' }).service,
+    'health'
+  );
+  assert.equal(
+    resolvePortalFromRequest({ hostHeader: 'localhost:3000', pathname: '/recovery' }).service,
+    'health'
+  );
+  assert.equal(
+    resolvePortalFromRequest({ hostHeader: 'localhost:3000', pathname: '/bmi' }).service,
+    'fit'
+  );
+  assert.equal(
+    resolvePortalFromRequest({ hostHeader: 'localhost:3000', pathname: '/workouts' }).service,
+    'fit'
+  );
   assert.equal(resolvePortalFromRequest({ hostHeader: 'localhost:3000' }).service, 'fit');
 });
 

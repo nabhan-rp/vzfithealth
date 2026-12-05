@@ -160,9 +160,17 @@ export function buildLlmsTxt(activeHost: PortalHost = FIT_HOST): string {
 - Ecosystem Directory: https://vz.gay/
 - Environmental Synergy Partner: https://green.vz.gay/
 
-## Core Services (2-in-1 Multi-Host Monorepo)
-- [VZ Fit (fit.vz.gay)](https://fit.vz.gay/): BMI/IMT tracker supporting both Asia-Pacific/Kemenkes RI and WHO Global thresholds, Mifflin-St Jeor BMR/TDEE, dynamic hydration target, MET-calibrated daily workout planner & live interval stopwatch, real GPX trackpoint distance/elevation parser, external wearable & running app connectors (Strava, Google Fit / Health Connect, Garmin, Apple Health, Fitbit, VZ Green), Open-Meteo outdoor air-quality workout readiness index, Nusantara macro + food carbon estimator, and sports community timeline.
-- [VZ Health (health.vz.gay)](https://health.vz.gay/): Server-side SSRF-safe RSS/Atom aggregator from official government health authorities & trusted medical portals (Kemenkes RI Sehat Negeriku, World Health Organization, NIH MedlinePlus, CDC Public Health Media, Antara Kesehatan), paired with a chronological public recovery & wellness support community timeline (anonymous option, milestone counter, peer encouragement, threaded replies), personal daily wellness check-in tracker, and Indonesian official emergency health hotlines (119 PSC, 112, SEJIWA, BPJS 165).
+## Core Services (2-in-1 Multi-Host, Multi-Page Monorepo)
+- [VZ Fit Overview (fit.vz.gay)](https://fit.vz.gay/): Hub overview & live Open-Meteo outdoor air readiness.
+  - [BMI & Body Tracker (/bmi)](https://fit.vz.gay/bmi): Asia-Pacific/Kemenkes RI & WHO BMI calculator, BMR/TDEE, dynamic hydration target, guest IndexedDB persistence with automatic Auth0 account binding.
+  - [Daily Workouts & Timer (/workouts)](https://fit.vz.gay/workouts): MET-calibrated workout log & live interval stopwatch.
+  - [Connectors, GPX & Nutrition (/connectors)](https://fit.vz.gay/connectors): Strava, Google Fit, Garmin, Apple Health, Fitbit, VZ Green connectors, real Haversine .gpx route parser, and Nusantara macro + food CO2e estimator.
+  - [Sports Community (/community)](https://fit.vz.gay/community): Chronological public sports timeline with cheers and threaded replies.
+- [VZ Health Overview (health.vz.gay)](https://health.vz.gay/): Hub overview & respiratory air readiness.
+  - [Official Health RSS (/feeds)](https://health.vz.gay/feeds): Server-side SSRF-safe RSS/Atom aggregator (Kemenkes RI Sehat Negeriku, Antara Kesehatan, WHO, NIH MedlinePlus, CDC).
+  - [Recovery Timeline (/recovery)](https://health.vz.gay/recovery): Chronological public recovery & wellness support community with anonymous posting and peer encouragement.
+  - [Daily Wellness Check-in (/checkin)](https://health.vz.gay/checkin): Personal sleep, hydration, resting HR, mood, stress, and rehab habit tracker.
+  - [Official Health Directory (/directory)](https://health.vz.gay/directory): Indonesian emergency medical hotlines (119 PSC, 112, Kemenkes Mental Health, BPJS 165) and clinical disclaimer.
 
 ## Public Discovery & Machine-Readable Endpoints
 - [Concise AI Guide (llms.txt)](${primaryOrigin}/llms.txt)

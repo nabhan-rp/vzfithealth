@@ -1,20 +1,24 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
+import { VzWorkspaceProvider } from '@/components/VzWorkspaceProvider';
+import { normalizeHostname } from '@/lib/hostRouter';
 import { resolvePortalBrandFromHeaders } from '@/lib/serviceBrand';
 import './globals.css';
 
-async function resolveLayoutBrand() {
+async function resolveLayoutContext() {
   const headerList = await headers();
-  const hostHeader =
-    headerList.get('x-vz-portal-host') ||
-    headerList.get('x-forwarded-host') ||
-    headerList.get('host') ||
-    'fit.vz.gay';
-  return resolvePortalBrandFromHeaders({ hostHeader });
+  const actualBrowserHost =
+    headerList.get('x-forwarded-host') || headerList.get('host') || 'localhost';
+  const portalHostHeader = headerList.get('x-vz-portal-host') || actualBrowserHost;
+  const brand = resolvePortalBrandFromHeaders({ hostHeader: portalHostHeader });
+  return {
+    brand,
+    requestHostname: normalizeHostname(actualBrowserHost) || 'localhost',
+  };
 }
 
 export async function generateViewport(): Promise<Viewport> {
-  const brand = await resolveLayoutBrand();
+  const { brand } = await resolveLayoutContext();
   return {
     width: 'device-width',
     initialScale: 1,
@@ -27,7 +31,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const brand = await resolveLayoutBrand();
+  const { brand } = await resolveLayoutContext();
   return {
     metadataBase: new URL(brand.canonicalUrl),
     title: brand.pageTitle,
@@ -66,7 +70,9 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { brand, requestHostname } = await resolveLayoutContext();
+
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
@@ -77,7 +83,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <VzWorkspaceProvider
+          initialPortal={brand.service}
+          requestHostname={requestHostname}
+        >
+          {children}
+        </VzWorkspaceProvider>
+      </body>
     </html>
   );
 }

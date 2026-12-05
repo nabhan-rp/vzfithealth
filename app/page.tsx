@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { VzFitHealthShell } from '@/components/VzFitHealthShell';
+import { PortalOverviewHub } from '@/components/PortalOverviewHub';
 import { fetchOutdoorEnvironmentReadiness } from '@/lib/environmentMonitor';
 import { resolvePortalFromRequest } from '@/lib/hostRouter';
 import { aggregateOfficialHealthFeeds } from '@/lib/rssParser';
@@ -71,7 +71,7 @@ export default async function HomePage({
 
   const [initialEnvironment, initialFeeds] = await Promise.all([
     fetchOutdoorEnvironmentReadiness('jakarta'),
-    aggregateOfficialHealthFeeds(),
+    resolved.service === 'health' ? aggregateOfficialHealthFeeds() : Promise.resolve(null),
   ]);
 
   const jsonLd = buildPortalJsonLd(brand);
@@ -82,8 +82,8 @@ export default async function HomePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <VzFitHealthShell
-        initialPortal={resolved.service}
+      <PortalOverviewHub
+        portal={resolved.service}
         initialEnvironment={initialEnvironment}
         initialFeeds={initialFeeds}
       />

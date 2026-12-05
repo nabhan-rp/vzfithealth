@@ -2,66 +2,34 @@ import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const fitPages = ['/', '/bmi', '/workouts', '/connectors', '/community'];
+  const healthPages = ['/', '/feeds', '/recovery', '/checkin', '/directory'];
+  const crawlerPaths = ['/llms.txt', '/llms-full.txt', '/llvm.txt', '/llvm-full.txt'];
+
   return [
-    {
-      url: 'https://fit.vz.gay/',
+    ...fitPages.map((path) => ({
+      url: `https://fit.vz.gay${path}`,
       lastModified: now,
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-    {
-      url: 'https://health.vz.gay/',
+      changeFrequency: 'daily' as const,
+      priority: path === '/' ? 1 : 0.9,
+    })),
+    ...healthPages.map((path) => ({
+      url: `https://health.vz.gay${path}`,
       lastModified: now,
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-    {
-      url: 'https://fit.vz.gay/llms.txt',
+      changeFrequency: 'daily' as const,
+      priority: path === '/' ? 1 : 0.9,
+    })),
+    ...crawlerPaths.map((path) => ({
+      url: `https://fit.vz.gay${path}`,
       lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: 'https://fit.vz.gay/llms-full.txt',
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: 'https://fit.vz.gay/llvm.txt',
-      lastModified: now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'weekly' as const,
       priority: 0.6,
-    },
-    {
-      url: 'https://fit.vz.gay/llvm-full.txt',
+    })),
+    ...crawlerPaths.map((path) => ({
+      url: `https://health.vz.gay${path}`,
       lastModified: now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'weekly' as const,
       priority: 0.6,
-    },
-    {
-      url: 'https://health.vz.gay/llms.txt',
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: 'https://health.vz.gay/llms-full.txt',
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: 'https://health.vz.gay/llvm.txt',
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.6,
-    },
-    {
-      url: 'https://health.vz.gay/llvm-full.txt',
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.6,
-    },
+    })),
   ];
 }
