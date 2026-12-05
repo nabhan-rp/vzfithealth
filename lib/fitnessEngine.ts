@@ -371,3 +371,33 @@ export function summarizeMeals(meals: LoggedMeal[]): {
     }
   );
 }
+
+export interface FormattedStopwatch {
+  main: string;
+  ms: string;
+  full: string;
+}
+
+/**
+ * Formats an elapsed stopwatch duration in milliseconds as MM:SS.mmm (or HH:MM:SS.mmm).
+ */
+export function formatStopwatchMs(totalMs: number): FormattedStopwatch {
+  const safeMs = Math.max(0, Math.floor(Number.isFinite(totalMs) ? totalMs : 0));
+  const hrs = Math.floor(safeMs / 3_600_000);
+  const mins = Math.floor((safeMs % 3_600_000) / 60_000);
+  const secs = Math.floor((safeMs % 60_000) / 1000);
+  const ms = safeMs % 1000;
+
+  const main =
+    hrs > 0
+      ? `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+      : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const msStr = String(ms).padStart(3, '0');
+
+  return {
+    main,
+    ms: msStr,
+    full: `${main}.${msStr}`,
+  };
+}
+

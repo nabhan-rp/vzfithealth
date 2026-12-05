@@ -8,6 +8,7 @@ import {
   calculateTdee,
   calculateWorkoutCalories,
   evaluateOutdoorReadiness,
+  formatStopwatchMs,
   parseGpxXml,
   summarizeMeals,
 } from './fitnessEngine';
@@ -145,4 +146,15 @@ test('formatInteger and formatRelativeTime are deterministic regardless of runti
   assert.equal(formatInteger(1000000, 'id'), '1.000.000');
   assert.equal(formatRelativeTime('2026-12-04T19:30:00.000Z', 'id'), '5 Des 2026 · 02:30 WIB');
   assert.equal(formatRelativeTime('2026-12-04T19:30:00.000Z', 'en'), '4 Dec 2026 · 19:30 UTC');
+});
+
+test('formatStopwatchMs formats zero, sub-hour, multi-hour, and negative values with 3-digit ms', () => {
+  assert.deepEqual(formatStopwatchMs(0), { main: '00:00', ms: '000', full: '00:00.000' });
+  assert.deepEqual(formatStopwatchMs(-450), { main: '00:00', ms: '000', full: '00:00.000' });
+  assert.deepEqual(formatStopwatchMs(65_042), { main: '01:05', ms: '042', full: '01:05.042' });
+  assert.deepEqual(formatStopwatchMs(3_723_009), {
+    main: '01:02:03',
+    ms: '009',
+    full: '01:02:03.009',
+  });
 });

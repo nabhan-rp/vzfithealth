@@ -1,8 +1,12 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Pause, Play, Plus, RotateCcw, Search, Trash2, CheckCircle2 } from 'lucide-react';
-import { calculatePaceMetrics, calculateWorkoutCalories } from '@/lib/fitnessEngine';
+import {
+  calculatePaceMetrics,
+  calculateWorkoutCalories,
+  formatStopwatchMs,
+} from '@/lib/fitnessEngine';
 import { formatInteger, getWorkoutCategoryLabel } from '@/lib/i18n';
 import type {
   Language,
@@ -51,27 +55,35 @@ export function WorkoutHubPanel({
   const [filterCat, setFilterCat] = useState<'all' | WorkoutCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Live Stopwatch Timer State
+  // Live Stopwatch Timer State (drift-free millisecond precision)
   const [timerRunning, setTimerRunning] = useState(false);
-  const [elapsedSec, setElapsedSec] = useState(0);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const [laps, setLaps] = useState<number[]>([]);
+  const accumulatedMsRef = useRef(0);
+  const startedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!timerRunning) return;
+    startedAtRef.current = performance.now();
     const id = window.setInterval(() => {
-      setElapsedSec((prev) => prev + 1);
-    }, 1000);
-    return () => window.clearInterval(id);
+      if (startedAtRef.current === null) return;
+      setElapsedMs(accumulatedMsRef.current + (performance.now() - startedAtRef.current));
+    }, 31);
+    return () => {
+      window.clearInterval(id);
+      if (startedAtRef.current !== null) {
+        accumulatedMsRef.current += performance.now() - startedAtRef.current;
+        startedAtRef.current = null;
+      }
+    };
   }, [timerRunning]);
 
-  const formatTimer = (totalSec: number) => {
-    const hrs = Math.floor(totalSec / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    return hrs > 0
-      ? `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
-      : `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-  };
+  const getCurrentElapsedMs = () =>
+    timerRunning && startedAtRef.current !== null
+      ? accumulatedMsRef.current + (performance.now() - startedAtRef.current)
+      : elapsedMs;
+
+  const formattedTimer = formatStopwatchMs(elapsedMs);
 
   const durationNum = Number(durationMin);
   const distanceNum = distanceKm.trim() === '' ? undefined : Number(distanceKm);
@@ -133,7 +145,9 @@ export function WorkoutHubPanel({
   };
 
   const handleSaveTimerSession = () => {
-    const mins = Math.max(1, Math.round(elapsedSec / 60));
+    const finalMs = getCurrentElapsedMs();
+    const finalFormatted = formatStopwatchMs(finalMs).full;
+    const mins = Math.max(1, Math.round(finalMs / 60_000));
     const caloriesKcal = calculateWorkoutCalories(category, intensity, mins, userWeightKg);
     onAddWorkout({
       id: `wo-timer-${Date.now()}`,
@@ -149,11 +163,13 @@ export function WorkoutHubPanel({
       source: 'timer',
       notes:
         laps.length > 0
-          ? `${laps.length} lap (${formatTimer(elapsedSec)})`
-          : `Durasi timer ${formatTimer(elapsedSec)}`,
+          ? `${laps.length} lap (${finalFormatted})`
+          : `Durasi timer ${finalFormatted}`,
     });
     setTimerRunning(false);
-    setElapsedSec(0);
+    accumulatedMsRef.current = 0;
+    startedAtRef.current = null;
+    setElapsedMs(0);
     setLaps([]);
   };
 
@@ -370,12 +386,15 @@ export function WorkoutHubPanel({
                 {getWorkoutCategoryLabel(category, lang)}
               </span>
             </div>
-            <div className="flex items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/70 px-4 py-3 rounded-lg">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/70 px-4 py-3 rounded-lg">
               <span
                 data-testid="live-stopwatch-value"
-                className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums"
+                className="font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums tracking-tight whitespace-nowrap"
               >
-                {formatTimer(elapsedSec)}
+                {formattedTimer.main}
+                <span className="text-base font-semibold text-emerald-600 dark:text-emerald-400">
+                  .{formattedTimer.ms}
+                </span>
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -395,11 +414,11 @@ export function WorkoutHubPanel({
                         : 'Start'}
                   </span>
                 </button>
-                {elapsedSec > 0 && (
+                {elapsedMs > 0 && (
                   <>
                     <button
                       type="button"
-                      onClick={() => setLaps((prev) => [...prev, elapsedSec])}
+                      onClick={() => setLaps((prev) => [...prev, getCurrentElapsedMs()])}
                       className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     >
                       Lap
@@ -416,7 +435,9 @@ export function WorkoutHubPanel({
                       type="button"
                       onClick={() => {
                         setTimerRunning(false);
-                        setElapsedSec(0);
+                        accumulatedMsRef.current = 0;
+                        startedAtRef.current = null;
+                        setElapsedMs(0);
                         setLaps([]);
                       }}
                       aria-label="Reset timer"
@@ -430,7 +451,7 @@ export function WorkoutHubPanel({
             </div>
             {laps.length > 0 && (
               <p className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                Laps: {laps.map((l, idx) => `#${idx + 1} ${formatTimer(l)}`).join(' · ')}
+                Laps: {laps.map((l, idx) => `#${idx + 1} ${formatStopwatchMs(l).full}`).join(' · ')}
               </p>
             )}
           </div>
