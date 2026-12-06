@@ -2,7 +2,9 @@
  * Cloudflare Worker 2-in-1 Entrypoint for VZ Fit (fit.vz.gay) & VZ Health (health.vz.gay).
  * Wraps the OpenNext Cloudflare bundle (.open-next/worker.js) to:
  * 1. Normalize and forward `X-VZ-Portal-Host` from incoming subdomain requests.
- * 2. Run scheduled Cron warm-ups for Official Health RSS feeds and Open-Meteo caches.
+ * 2. Expose Cloudflare D1 (`DB_FIT`, `DB_HEALTH`) and KV (`FIT_HEALTH_CACHE_KV`) bindings
+ *    to server-side API routes for multi-user AES-256-GCM encrypted connector vaults.
+ * 3. Run scheduled Cron warm-ups for Official Health RSS feeds and Open-Meteo caches.
  */
 import openNextWorker from '../.open-next/worker.js';
 
@@ -20,6 +22,8 @@ function resolveCanonicalPortalHost(rawHost) {
 
 const workerHandler = {
   async fetch(request, env, ctx) {
+    globalThis.__VZ_CF_ENV__ = env;
+
     const incomingHost =
       request.headers.get('x-original-host') ||
       request.headers.get('x-forwarded-host') ||
@@ -35,6 +39,7 @@ const workerHandler = {
   },
 
   async scheduled(_controller, env, ctx) {
+    globalThis.__VZ_CF_ENV__ = env;
     if (!env.WORKER_SELF_REFERENCE) return;
     ctx.waitUntil(
       Promise.allSettled([

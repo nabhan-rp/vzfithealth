@@ -38,6 +38,7 @@ import {
 } from '@/lib/seedData';
 import type {
   BmiLogEntry,
+  ConnectorVaultSummary,
   DailyWellnessCheckin,
   EnvironmentReadinessData,
   FitnessConnector,
@@ -111,7 +112,27 @@ export interface VzWorkspaceContextValue {
   deleteWorkout: (id: string) => void;
 
   connectors: FitnessConnector[];
+  connectorVaultLoading: boolean;
   toggleConnector: (id: string) => void;
+  refreshConnectorVault: () => Promise<void>;
+  saveConnectorVars: (
+    providerId: FitnessConnector['id'],
+    vars: Record<string, string>
+  ) => Promise<{ ok: boolean; error?: string; savedCount?: number }>;
+  deleteConnectorVar: (
+    providerId: FitnessConnector['id'],
+    varKey?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  syncConnectorViaWorker: (
+    providerId: FitnessConnector['id'],
+    xmlOrGpxPayload?: string
+  ) => Promise<{
+    ok: boolean;
+    messageId: string;
+    messageEn: string;
+    syncedCount: number;
+    decryptedVarsUsed: string[];
+  }>;
 
   loggedMeals: LoggedMeal[];
   addMeal: (meal: NusantaraMealItem) => void;
@@ -198,7 +219,7 @@ function VzWorkspaceInner({
   children,
 }: VzWorkspaceInnerProps) {
   const router = useRouter();
-  const { user: authUser, isLoading: authLoading } = useAuth0Vz();
+  const { user: authUser, isLoading: authLoading, authFetch } = useAuth0Vz();
 
   const [lang, setLang] = useState<Language>('id');
   const [theme, setTheme] = useState<ThemeMode>('light');
@@ -217,11 +238,31 @@ function VzWorkspaceInner({
   const [migratedBmiCount, setMigratedBmiCount] = useState(0);
   const [workouts, setWorkouts] = useState<WorkoutEntry[]>(SEED_WORKOUTS);
   const [connectors, setConnectors] = useState<FitnessConnector[]>(SEED_CONNECTORS);
+  const [connectorVaultLoading, setConnectorVaultLoading] = useState(false);
   const [loggedMeals, setLoggedMeals] = useState<LoggedMeal[]>(SEED_LOGGED_MEALS);
   const [sportsPosts, setSportsPosts] = useState<SportsTimelinePost[]>(SEED_SPORTS_TIMELINE);
   const [recoveryPosts, setRecoveryPosts] =
     useState<RecoveryTimelinePost[]>(SEED_RECOVERY_TIMELINE);
   const [checkins, setCheckins] = useState<DailyWellnessCheckin[]>(SEED_WELLNESS_CHECKINS);
+
+  const mergeVaultSummariesIntoConnectors = useCallback((summaries: ConnectorVaultSummary[]) => {
+    const byId = new Map(summaries.map((s) => [s.providerId, s]));
+    setConnectors(
+      SEED_CONNECTORS.map((seed) => {
+        const remote = byId.get(seed.id);
+        if (!remote) return seed;
+        return {
+          ...seed,
+          connected: remote.connected,
+          lastSyncedAt: remote.lastSyncedAt,
+          syncedActivitiesCount: remote.syncedActivitiesCount,
+          configuredVars: remote.configuredVars,
+          lastSyncStatus: remote.lastSyncStatus ?? null,
+          lastSyncMessage: remote.lastSyncMessage ?? null,
+        };
+      })
+    );
+  }, []);
 
   // Hydrate lightweight UI preferences once
   useEffect(() => {
@@ -283,9 +324,6 @@ function VzWorkspaceInner({
             // Accept either integrity-verified envelope or legacy pre-v0.4.0 envelope
             if (!_checksum || _checksum === expectedChecksum) {
               if (Array.isArray(stateOnly.workouts)) setWorkouts(stateOnly.workouts);
-              if (Array.isArray(stateOnly.connectors) && stateOnly.connectors.length > 0) {
-                setConnectors(stateOnly.connectors);
-              }
               if (Array.isArray(stateOnly.loggedMeals)) setLoggedMeals(stateOnly.loggedMeals);
               if (Array.isArray(stateOnly.sportsPosts)) setSportsPosts(stateOnly.sportsPosts);
               if (Array.isArray(stateOnly.recoveryPosts)) setRecoveryPosts(stateOnly.recoveryPosts);
@@ -295,18 +333,35 @@ function VzWorkspaceInner({
         } catch {
           // ignore storage errors
         }
+
+        // Fetch authenticated user's multi-var encrypted vault summary from Cloudflare Worker / D1
+        setConnectorVaultLoading(true);
+        try {
+          const res = await authFetch('/api/connectors/vault', { method: 'GET' });
+          if (res.ok && active) {
+            const json = (await res.json()) as { connectors?: ConnectorVaultSummary[] };
+            if (Array.isArray(json.connectors)) {
+              mergeVaultSummariesIntoConnectors(json.connectors);
+            }
+          }
+        } catch {
+          // keep local state if offline
+        } finally {
+          if (active) setConnectorVaultLoading(false);
+        }
       } else {
         const guestLogs = await readBmiLogsFromIdb(guestKey);
         if (!active) return;
         setBmiHistory(guestLogs);
         setMigratedBmiCount(0);
+        setConnectors(SEED_CONNECTORS);
       }
     })();
 
     return () => {
       active = false;
     };
-  }, [authOwnerKey, authSub]);
+  }, [authOwnerKey, authSub, authFetch, mergeVaultSummariesIntoConnectors]);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -449,26 +504,196 @@ function VzWorkspaceInner({
     setWorkouts((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
+  const refreshConnectorVault = useCallback(async () => {
+    if (!authUser) return;
+    setConnectorVaultLoading(true);
+    try {
+      const res = await authFetch('/api/connectors/vault', { method: 'GET' });
+      if (res.ok) {
+        const json = (await res.json()) as { connectors?: ConnectorVaultSummary[] };
+        if (Array.isArray(json.connectors)) {
+          mergeVaultSummariesIntoConnectors(json.connectors);
+        }
+      }
+    } catch {
+      // ignore network error
+    } finally {
+      setConnectorVaultLoading(false);
+    }
+  }, [authFetch, authUser, mergeVaultSummariesIntoConnectors]);
+
+  const saveConnectorVars = useCallback(
+    async (
+      providerId: FitnessConnector['id'],
+      vars: Record<string, string>
+    ): Promise<{ ok: boolean; error?: string; savedCount?: number }> => {
+      if (!authUser) {
+        setAccountModalOpen(true);
+        return { ok: false, error: 'Authentication required' };
+      }
+      setConnectorVaultLoading(true);
+      try {
+        const res = await authFetch('/api/connectors/vault', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ providerId, vars }),
+        });
+        const json = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          savedCount?: number;
+          connectors?: ConnectorVaultSummary[];
+        };
+        if (!res.ok || !json.ok) {
+          return { ok: false, error: json.error || `HTTP ${res.status}` };
+        }
+        if (Array.isArray(json.connectors)) {
+          mergeVaultSummariesIntoConnectors(json.connectors);
+        }
+        return { ok: true, savedCount: json.savedCount ?? 0 };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Failed to save encrypted variables',
+        };
+      } finally {
+        setConnectorVaultLoading(false);
+      }
+    },
+    [authFetch, authUser, mergeVaultSummariesIntoConnectors]
+  );
+
+  const deleteConnectorVar = useCallback(
+    async (
+      providerId: FitnessConnector['id'],
+      varKey?: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      if (!authUser) {
+        setAccountModalOpen(true);
+        return { ok: false, error: 'Authentication required' };
+      }
+      setConnectorVaultLoading(true);
+      try {
+        const qs = new URLSearchParams({ providerId });
+        if (varKey) qs.set('varKey', varKey);
+        const res = await authFetch(`/api/connectors/vault?${qs.toString()}`, {
+          method: 'DELETE',
+        });
+        const json = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          connectors?: ConnectorVaultSummary[];
+        };
+        if (!res.ok || !json.ok) {
+          return { ok: false, error: json.error || `HTTP ${res.status}` };
+        }
+        if (Array.isArray(json.connectors)) {
+          mergeVaultSummariesIntoConnectors(json.connectors);
+        }
+        return { ok: true };
+      } catch (err) {
+        return {
+          ok: false,
+          error: err instanceof Error ? err.message : 'Failed to delete encrypted variable',
+        };
+      } finally {
+        setConnectorVaultLoading(false);
+      }
+    },
+    [authFetch, authUser, mergeVaultSummariesIntoConnectors]
+  );
+
+  const syncConnectorViaWorker = useCallback(
+    async (
+      providerId: FitnessConnector['id'],
+      xmlOrGpxPayload?: string
+    ): Promise<{
+      ok: boolean;
+      messageId: string;
+      messageEn: string;
+      syncedCount: number;
+      decryptedVarsUsed: string[];
+    }> => {
+      if (!authUser) {
+        setAccountModalOpen(true);
+        return {
+          ok: false,
+          messageId: 'Silakan masuk ke akun Auth0 terlebih dahulu.',
+          messageEn: 'Please sign in with your Auth0 account first.',
+          syncedCount: 0,
+          decryptedVarsUsed: [],
+        };
+      }
+
+      setConnectorVaultLoading(true);
+      try {
+        const userWeightKg = bmiHistory[0]?.weightKg ?? 67.2;
+        const res = await authFetch('/api/connectors/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            providerId,
+            userWeightKg,
+            ...(xmlOrGpxPayload ? { xmlOrGpxPayload } : {}),
+          }),
+        });
+
+        const json = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          messageId?: string;
+          messageEn?: string;
+          syncedWorkouts?: WorkoutEntry[];
+          decryptedVarsUsed?: string[];
+          connectors?: ConnectorVaultSummary[];
+        };
+
+        if (Array.isArray(json.connectors)) {
+          mergeVaultSummariesIntoConnectors(json.connectors);
+        }
+
+        if (Array.isArray(json.syncedWorkouts) && json.syncedWorkouts.length > 0) {
+          setWorkouts((prev) => [...json.syncedWorkouts!, ...prev]);
+        }
+
+        return {
+          ok: Boolean(res.ok && json.ok),
+          messageId:
+            json.messageId ||
+            json.error ||
+            (res.ok ? 'Sinkronisasi Worker selesai.' : `HTTP ${res.status}`),
+          messageEn:
+            json.messageEn ||
+            json.error ||
+            (res.ok ? 'Worker sync complete.' : `HTTP ${res.status}`),
+          syncedCount: Array.isArray(json.syncedWorkouts) ? json.syncedWorkouts.length : 0,
+          decryptedVarsUsed: Array.isArray(json.decryptedVarsUsed) ? json.decryptedVarsUsed : [],
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Network error';
+        return {
+          ok: false,
+          messageId: `Gagal menjalankan sinkronisasi Worker: ${msg}`,
+          messageEn: `Failed to execute Worker sync: ${msg}`,
+          syncedCount: 0,
+          decryptedVarsUsed: [],
+        };
+      } finally {
+        setConnectorVaultLoading(false);
+      }
+    },
+    [authFetch, authUser, bmiHistory, mergeVaultSummariesIntoConnectors]
+  );
+
   const toggleConnector = useCallback(
     (id: string) => {
       if (!authUser) {
         setAccountModalOpen(true);
         return;
       }
-      setConnectors((prev) =>
-        prev.map((c) =>
-          c.id === id
-            ? {
-                ...c,
-                connected: !c.connected,
-                lastSyncedAt: !c.connected ? new Date().toISOString() : null,
-                syncedActivitiesCount: !c.connected ? Math.max(1, c.syncedActivitiesCount) : 0,
-              }
-            : c
-        )
-      );
+      void syncConnectorViaWorker(id as FitnessConnector['id']);
     },
-    [authUser]
+    [authUser, syncConnectorViaWorker]
   );
 
   const addMeal = useCallback(
@@ -681,7 +906,12 @@ function VzWorkspaceInner({
       addWorkout,
       deleteWorkout,
       connectors,
+      connectorVaultLoading,
       toggleConnector,
+      refreshConnectorVault,
+      saveConnectorVars,
+      deleteConnectorVar,
+      syncConnectorViaWorker,
       loggedMeals,
       addMeal,
       removeMeal,
@@ -723,7 +953,12 @@ function VzWorkspaceInner({
       addWorkout,
       deleteWorkout,
       connectors,
+      connectorVaultLoading,
       toggleConnector,
+      refreshConnectorVault,
+      saveConnectorVars,
+      deleteConnectorVar,
+      syncConnectorViaWorker,
       loggedMeals,
       addMeal,
       removeMeal,

@@ -52,8 +52,47 @@ export interface WorkoutEntry {
   notes?: string;
 }
 
+export type ConnectorId =
+  | 'strava'
+  | 'google_fit'
+  | 'garmin'
+  | 'apple_health'
+  | 'fitbit'
+  | 'vz_green';
+
+export interface ConnectorSecretFieldSpec {
+  key: string;
+  labelId: string;
+  labelEn: string;
+  placeholder: string;
+  required: boolean;
+  isSecret: boolean;
+  helperId: string;
+  helperEn: string;
+}
+
+export interface MaskedConnectorSecretItem {
+  varKey: string;
+  maskedPreview: string;
+  updatedAt: string;
+  algorithm: 'AES-256-GCM';
+}
+
+export interface ConnectorVaultSummary {
+  providerId: ConnectorId;
+  name: string;
+  protocol: string;
+  capabilities: string[];
+  connected: boolean;
+  lastSyncedAt: string | null;
+  syncedActivitiesCount: number;
+  lastSyncStatus?: 'ok' | 'error' | null;
+  lastSyncMessage?: string | null;
+  configuredVars: MaskedConnectorSecretItem[];
+}
+
 export interface FitnessConnector {
-  id: 'strava' | 'google_fit' | 'garmin' | 'apple_health' | 'fitbit' | 'vz_green';
+  id: ConnectorId;
   name: string;
   protocol: string;
   capabilities: string[];
@@ -61,6 +100,9 @@ export interface FitnessConnector {
   lastSyncedAt: string | null;
   syncedActivitiesCount: number;
   oauthReadyEnvVar: string;
+  configuredVars?: MaskedConnectorSecretItem[];
+  lastSyncStatus?: 'ok' | 'error' | null;
+  lastSyncMessage?: string | null;
 }
 
 export interface NusantaraMealItem {

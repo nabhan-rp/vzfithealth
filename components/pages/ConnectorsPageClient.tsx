@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { useAuth0Vz } from '@/components/Auth0ProviderClient';
 import { ModuleLoadingSkeleton } from '@/components/ModuleLoadingSkeleton';
 import { PageHeaderStrip } from '@/components/PageHeaderStrip';
 import { useVzWorkspace } from '@/components/VzWorkspaceProvider';
@@ -16,12 +17,17 @@ const ConnectorsAndNutritionPanel = dynamic(
 );
 
 export function ConnectorsPageClient() {
+  const { user: authUser } = useAuth0Vz();
   const {
     lang,
     bmiHistory,
     connectors,
+    connectorVaultLoading,
     loggedMeals,
-    toggleConnector,
+    openAccountModal,
+    saveConnectorVars,
+    deleteConnectorVar,
+    syncConnectorViaWorker,
     addWorkout,
     addMeal,
     removeMeal,
@@ -34,25 +40,30 @@ export function ConnectorsPageClient() {
       <PageHeaderStrip
         portal="fit"
         routePath="/connectors"
-        breadcrumbLabel={lang === 'id' ? 'Konektor & Nutrisi' : 'Connectors & Nutrition'}
+        breadcrumbLabel={lang === 'id' ? 'Konektor & Brankas Vars' : 'Connectors & Encrypted Vault'}
         title={
           lang === 'id'
-            ? 'Konektor Wearable, Impor GPX & Nutrisi Nusantara'
-            : 'Wearable Connectors, GPX Import & Nusantara Nutrition'
+            ? 'Konektor Wearable, Brankas Variabel Terenkripsi & Nutrisi'
+            : 'Wearable Connectors, Encrypted Variables Vault & Nutrition'
         }
         description={
           lang === 'id'
-            ? 'Kelola tautan Strava, Google Fit, Garmin, unggah berkas rute .gpx dengan rumus Haversine, serta estimasi makronutrisi dan jejak karbon makanan.'
-            : 'Manage Strava, Google Fit, and Garmin links, parse .gpx files with Haversine distance math, and log Nusantara meal macros and CO2e.'
+            ? 'Kelola variabel multi-konektor terenkripsi AES-256-GCM per akun di Cloudflare Worker & D1, sinkronkan Strava/Google Fit/Garmin/Apple Health/Fitbit/VZ Green secara nyata, serta pantau makronutrisi Nusantara.'
+            : 'Manage per-user AES-256-GCM encrypted multi-connector variables in Cloudflare Worker & D1, run real Strava/Google Fit/Garmin/Apple Health/Fitbit/VZ Green sync, and track Nusantara macros.'
         }
       />
 
       <ConnectorsAndNutritionPanel
         lang={lang}
+        authUser={authUser}
         connectors={connectors}
+        vaultLoading={connectorVaultLoading}
         loggedMeals={loggedMeals}
         userWeightKg={userWeightKg}
-        onToggleConnector={toggleConnector}
+        onOpenAccountModal={openAccountModal}
+        onSaveConnectorVars={saveConnectorVars}
+        onDeleteConnectorVar={deleteConnectorVar}
+        onSyncConnectorViaWorker={syncConnectorViaWorker}
         onImportGpxWorkout={addWorkout}
         onAddMeal={addMeal}
         onRemoveMeal={removeMeal}

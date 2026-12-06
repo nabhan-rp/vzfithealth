@@ -12,11 +12,21 @@ export interface D1DatabaseLike {
   exec?(query: string): Promise<unknown>;
 }
 
+export interface KvNamespaceLike {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  delete(key: string): Promise<void>;
+}
+
 export interface FitHealthD1Env {
   /** Dedicated D1 database for VZ Fit (fit.vz.gay) — vz_fit_db */
   DB_FIT?: D1DatabaseLike;
   /** Dedicated D1 database for VZ Health (health.vz.gay) — vz_health_db */
   DB_HEALTH?: D1DatabaseLike;
+  /** Dedicated Workers KV namespace — FIT_HEALTH_CACHE_KV */
+  FIT_HEALTH_CACHE_KV?: KvNamespaceLike;
+  /** Optional Worker master key override for AES-256-GCM vault */
+  VAULT_MASTER_KEY?: string;
 }
 
 export interface ResolvedServiceD1 {
@@ -64,8 +74,21 @@ const FIT_AUTO_DDL_STATEMENTS: string[] = [
     connected INTEGER NOT NULL DEFAULT 0,
     last_synced_at TEXT,
     synced_activities_count INTEGER NOT NULL DEFAULT 0,
+    last_sync_status TEXT,
+    last_sync_message TEXT,
     PRIMARY KEY (actor_key, provider_id)
   )`,
+  `CREATE TABLE IF NOT EXISTS user_connector_secrets (
+    actor_key TEXT NOT NULL,
+    provider_id TEXT NOT NULL,
+    var_key TEXT NOT NULL,
+    ciphertext_b64 TEXT NOT NULL,
+    iv_b64 TEXT NOT NULL,
+    masked_preview TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (actor_key, provider_id, var_key)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_connector_secrets_actor ON user_connector_secrets(actor_key, provider_id)`,
   `CREATE TABLE IF NOT EXISTS meal_logs (
     id TEXT PRIMARY KEY,
     actor_key TEXT NOT NULL,
@@ -152,6 +175,18 @@ const HEALTH_AUTO_DDL_STATEMENTS: string[] = [
 const initializedDbs = new WeakSet<D1DatabaseLike>();
 
 /**
+ * Resolves the active Cloudflare Worker environment bindings when deployed on
+ * Cloudflare Workers (`globalThis.__VZ_CF_ENV__`), or returns null in local dev.
+ */
+export function getRuntimeCloudflareEnv(): FitHealthD1Env | null {
+  const g = globalThis as unknown as { __VZ_CF_ENV__?: FitHealthD1Env };
+  if (g.__VZ_CF_ENV__) {
+    return g.__VZ_CF_ENV__;
+  }
+  return null;
+}
+
+/**
  * Resolves the strictly isolated D1 shard for each service (1 app = 1 DB):
  * - 'fit'    -> DB_FIT (`vz_fit_db`)
  * - 'health' -> DB_HEALTH (`vz_health_db`)
@@ -160,19 +195,20 @@ export function resolveServiceD1(
   env: FitHealthD1Env | null | undefined,
   service: PortalService
 ): ResolvedServiceD1 {
+  const effectiveEnv = env ?? getRuntimeCloudflareEnv();
   if (service === 'health') {
     return {
       service: 'health',
       bindingName: 'DB_HEALTH',
       databaseName: 'vz_health_db',
-      db: env?.DB_HEALTH ?? null,
+      db: effectiveEnv?.DB_HEALTH ?? null,
     };
   }
   return {
     service: 'fit',
     bindingName: 'DB_FIT',
     databaseName: 'vz_fit_db',
-    db: env?.DB_FIT ?? null,
+    db: effectiveEnv?.DB_FIT ?? null,
   };
 }
 
