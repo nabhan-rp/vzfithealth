@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  CONNECTOR_VARIABLE_SPECS,
   decryptUserConnectorVar,
   deleteEncryptedConnectorVar,
   encryptUserConnectorVar,
@@ -12,6 +13,31 @@ import {
   readDecryptedConnectorVarsForWorker,
   saveEncryptedConnectorVars,
 } from './connectorVault';
+
+test('CONNECTOR_VARIABLE_SPECS helper texts never expose database table names, endpoint paths, or Worker/D1 terminology', () => {
+  const forbiddenPatterns = [
+    /user_connector_secrets/i,
+    /vz_fit_db/i,
+    /vz_health_db/i,
+    /\/api\/v3\/athlete\/activities/i,
+    /\/1\/user\/-\/activities\/list\.json/i,
+    /\bWorker\b/i,
+    /\bD1\b/i,
+  ];
+
+  for (const specs of Object.values(CONNECTOR_VARIABLE_SPECS)) {
+    for (const spec of specs) {
+      const combined = `${spec.labelId} ${spec.labelEn} ${spec.helperId} ${spec.helperEn} ${spec.placeholder}`;
+      for (const pattern of forbiddenPatterns) {
+        assert.equal(
+          pattern.test(combined),
+          false,
+          `Spec ${spec.key} must not match ${pattern.source}: "${combined}"`
+        );
+      }
+    }
+  }
+});
 
 test('maskSecretValue masks secrets with dots and reveals at most trailing 2-4 chars', () => {
   assert.equal(maskSecretValue('abc'), '••••••••••••');
@@ -142,7 +168,7 @@ test('Multi-user multi-var vault stores masked previews for UI and decrypts isol
   assert.equal(afterSingleDelete.STRAVA_CLIENT_ID, '11223344');
 });
 
-test('executeRealWorkerConnectorSync decrypts VZ Green and Apple Health vars and produces real workout records', async () => {
+test('executeRealWorkerConnectorSync decrypts VZ Green and Apple Health vars and produces real workout records without leaking Worker/D1 terms', async () => {
   const actorKey = `sso:test_sync_${Date.now()}:fit`;
 
   await saveEncryptedConnectorVars({
@@ -167,6 +193,9 @@ test('executeRealWorkerConnectorSync decrypts VZ Green and Apple Health vars and
   assert.equal(greenSync.syncedWorkouts[0].source, 'vz_green');
   assert.equal(greenSync.syncedWorkouts[0].distanceKm, 10);
   assert.equal(greenSync.decryptedVarsUsed.includes('VZ_GREEN_API_TOKEN'), true);
+  assert.equal(greenSync.messageId.includes('AES-256-GCM'), true);
+  assert.equal(/\bWorker\b|\bD1\b|user_connector_secrets/i.test(greenSync.messageId), false);
+  assert.equal(/\bWorker\b|\bD1\b|user_connector_secrets/i.test(greenSync.messageEn), false);
 
   // Test Apple Health XML workout parsing
   const sampleAppleXml = `

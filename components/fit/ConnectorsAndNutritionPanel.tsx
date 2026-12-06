@@ -147,8 +147,8 @@ export function ConnectorsAndNutritionPanel({
         tone: 'err',
         message:
           lang === 'id'
-            ? 'Isi minimal 1 nilai variabel terlebih dahulu sebelum mengenkripsi ke Worker D1.'
-            : 'Fill in at least 1 variable value before encrypting to Worker D1.',
+            ? 'Isi minimal 1 nilai variabel terlebih dahulu sebelum mengenkripsi.'
+            : 'Fill in at least 1 variable value before encrypting.',
       });
       return;
     }
@@ -162,8 +162,8 @@ export function ConnectorsAndNutritionPanel({
         tone: 'ok',
         message:
           lang === 'id'
-            ? `${result.savedCount ?? Object.keys(payload).length} variabel untuk ${activeConnector.name} berhasil dienkripsi dengan AES-256-GCM (terikat ke akun ${authUser.ownerKey}) dan disimpan di Worker D1. Nilai asli telah disamarkan (******).`
-            : `${result.savedCount ?? Object.keys(payload).length} variable(s) for ${activeConnector.name} encrypted with AES-256-GCM (bound to ${authUser.ownerKey}) and stored in Worker D1. Values are masked (******).`,
+            ? `${result.savedCount ?? Object.keys(payload).length} variabel untuk ${activeConnector.name} berhasil dienkripsi dengan standar AES-256-GCM (terikat ke akun ${authUser.ownerKey}). Nilai asli telah disamarkan (******).`
+            : `${result.savedCount ?? Object.keys(payload).length} variable(s) for ${activeConnector.name} encrypted with AES-256-GCM (bound to ${authUser.ownerKey}). Values are masked (******).`,
       });
     } else {
       setVaultBanner({
@@ -171,8 +171,8 @@ export function ConnectorsAndNutritionPanel({
         message:
           result.error ||
           (lang === 'id'
-            ? 'Gagal menyimpan variabel terenkripsi ke Worker.'
-            : 'Failed to save encrypted variables to Worker.'),
+            ? 'Gagal menyimpan variabel terenkripsi.'
+            : 'Failed to save encrypted variables.'),
       });
     }
   };
@@ -188,8 +188,8 @@ export function ConnectorsAndNutritionPanel({
         tone: 'info',
         message:
           lang === 'id'
-            ? `Variabel terenkripsi ${varKey} telah dihapus dari brankas Worker Anda.`
-            : `Encrypted variable ${varKey} removed from your Worker vault.`,
+            ? `Variabel terenkripsi ${varKey} telah dihapus dari brankas akun Anda.`
+            : `Encrypted variable ${varKey} removed from your account vault.`,
       });
     }
   };
@@ -224,8 +224,8 @@ export function ConnectorsAndNutritionPanel({
       tone: 'info',
       message:
         lang === 'id'
-          ? `Cloudflare Worker sedang mendekripsi variabel ${providerId} di memori dan menghubungi API penyedia...`
-          : `Cloudflare Worker is decrypting ${providerId} variables in RAM and contacting provider API...`,
+          ? `Sedang memverifikasi kredensial terenkripsi AES-256-GCM untuk ${providerId} dan menyinkronkan aktivitas...`
+          : `Verifying AES-256-GCM encrypted credentials for ${providerId} and synchronizing activities...`,
     });
 
     const res = await onSyncConnectorViaWorker(providerId, xmlOrGpxPayload);
@@ -329,8 +329,8 @@ export function ConnectorsAndNutritionPanel({
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
               {lang === 'id'
-                ? 'Multi-Users · Multi-Vars AES-256-GCM Encrypted Worker Vault & GPX/XML Importer'
-                : 'Multi-Users · Multi-Vars AES-256-GCM Encrypted Worker Vault & GPX/XML Importer'}
+                ? 'Brankas Kredensial Terenkripsi AES-256-GCM · Multi-Pengguna · Impor GPX & XML'
+                : 'AES-256-GCM Encrypted Credentials Vault · Multi-User · GPX & XML Importer'}
             </p>
             <h2
               id="connectors-heading"
@@ -416,8 +416,8 @@ export function ConnectorsAndNutritionPanel({
                     >
                       {conn.connected
                         ? lang === 'id'
-                          ? 'Terhubung (Worker)'
-                          : 'Linked (Worker)'
+                          ? 'Terhubung'
+                          : 'Connected'
                         : hasEncryptedVars
                           ? lang === 'id'
                             ? `${varList.length} Vars Terenkripsi`
@@ -548,7 +548,7 @@ export function ConnectorsAndNutritionPanel({
                       ) : (
                         <>
                           <RefreshCw className={`w-3.5 h-3.5 ${vaultLoading && isSelected ? 'animate-spin' : ''}`} />
-                          <span>{lang === 'id' ? 'Hubungkan Worker' : 'Connect Worker'}</span>
+                          <span>{lang === 'id' ? 'Hubungkan' : 'Connect'}</span>
                         </>
                       )}
                     </button>
@@ -560,7 +560,7 @@ export function ConnectorsAndNutritionPanel({
         </div>
       </div>
 
-      {/* Part 2: Web Dashboard Brankas Variabel Terenkripsi (Multi-Vars · Multi-Users · AES-256-GCM Worker D1) */}
+      {/* Part 2: Web Dashboard Brankas Variabel Terenkripsi (Multi-Vars · Multi-Users · AES-256-GCM) */}
       <div
         id="encrypted-vault-dashboard"
         className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-6"
@@ -573,13 +573,13 @@ export function ConnectorsAndNutritionPanel({
             </div>
             <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">
               {lang === 'id'
-                ? 'Dashboard Brankas Variabel Konektor Terenkripsi (Cloudflare Worker & D1)'
-                : 'Encrypted Connector Variables Vault Dashboard (Cloudflare Worker & D1)'}
+                ? 'Dashboard Brankas Variabel Konektor Terenkripsi'
+                : 'Encrypted Connector Variables Vault Dashboard'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
               {lang === 'id'
-                ? 'Isi kredensial OAuth, API token, atau variabel kustom langsung dari web tanpa perlu membuka dashboard Cloudflare Workers secara manual. Setiap variabel dienkripsi dengan kunci khusus akun Anda, ditampilkan tersamar (******), dan hanya didekripsi di dalam memori Cloudflare Worker saat menjalankan sinkronisasi.'
-                : 'Configure OAuth credentials, API tokens, or custom variables directly from the web without manual Cloudflare Workers dashboard setup. Every variable is encrypted with a key derived specifically for your account, displayed masked (******), and decrypted only inside Cloudflare Worker RAM during live sync.'}
+                ? 'Isi kredensial OAuth, token akses, atau variabel kustom langsung dari antarmuka web ini. Setiap variabel dienkripsi dengan kunci kriptografi AES-256-GCM khusus akun Anda, selalu ditampilkan tersamar (******), dan hanya dibuka saat menjalankan sinkronisasi.'
+                : 'Configure OAuth credentials, access tokens, or custom variables directly from this web dashboard. Every variable is encrypted with a per-account AES-256-GCM cryptographic key, displayed masked (******), and unlocked only during live sync.'}
             </p>
           </div>
 
@@ -622,8 +622,8 @@ export function ConnectorsAndNutritionPanel({
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
                 {lang === 'id'
-                  ? 'Karena brankas ini mendukung multi-pengguna (multi-users) dengan isolasi kunci kriptografi per akun di database Cloudflare D1 (vz_fit_db), silakan masuk terlebih dahulu agar variabel Anda tersimpan aman dan terikat ke akun Anda.'
-                  : 'Because this vault supports multi-user isolation with per-account cryptographic keys in Cloudflare D1 (vz_fit_db), please sign in first so your variables are encrypted and bound to your account.'}
+                  ? 'Karena brankas ini mendukung multi-pengguna (multi-users) dengan isolasi kunci kriptografi AES-256-GCM per akun, silakan masuk terlebih dahulu agar variabel Anda tersimpan aman dan terikat ke akun Anda.'
+                  : 'Because this vault supports multi-user isolation with per-account AES-256-GCM cryptographic keys, please sign in first so your variables are encrypted and bound to your account.'}
               </p>
             </div>
             <button
@@ -697,8 +697,8 @@ export function ConnectorsAndNutritionPanel({
                 {storedVars.length === 0 ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400 py-3 leading-relaxed">
                     {lang === 'id'
-                      ? `Belum ada variabel terenkripsi yang disimpan untuk ${activeConnector.name} pada akun Anda. Isi formulir di sebelah kanan lalu klik "Enkripsi & Simpan ke Worker D1".`
-                      : `No encrypted variables stored yet for ${activeConnector.name} on your account. Fill in the form on the right and click "Encrypt & Save to Worker D1".`}
+                      ? `Belum ada variabel terenkripsi yang disimpan untuk ${activeConnector.name} pada akun Anda. Isi formulir di sebelah kanan lalu klik "Enkripsi & Simpan".`
+                      : `No encrypted variables stored yet for ${activeConnector.name} on your account. Fill in the form on the right and click "Encrypt & Save".`}
                   </p>
                 ) : (
                   <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
@@ -750,7 +750,7 @@ export function ConnectorsAndNutritionPanel({
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${vaultLoading ? 'animate-spin' : ''}`} />
                       <span>
-                        {lang === 'id' ? 'Uji & Sinkronkan via Worker' : 'Test & Sync via Worker'}
+                        {lang === 'id' ? 'Uji & Sinkronkan Sekarang' : 'Test & Sync Now'}
                       </span>
                     </button>
                   </div>
@@ -909,8 +909,8 @@ export function ConnectorsAndNutritionPanel({
               <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {lang === 'id'
-                    ? 'Terenkripsi otomatis per pengguna di tabel D1 user_connector_secrets.'
-                    : 'Automatically encrypted per user in D1 table user_connector_secrets.'}
+                    ? 'Terenkripsi otomatis per pengguna dengan standar kriptografi AES-256-GCM.'
+                    : 'Automatically encrypted per user with AES-256-GCM cryptography.'}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -921,8 +921,8 @@ export function ConnectorsAndNutritionPanel({
                     <Lock className="w-3.5 h-3.5" />
                     <span>
                       {lang === 'id'
-                        ? 'Enkripsi & Simpan ke Worker D1'
-                        : 'Encrypt & Save to Worker D1'}
+                        ? 'Enkripsi & Simpan'
+                        : 'Encrypt & Save'}
                     </span>
                   </button>
                 </div>

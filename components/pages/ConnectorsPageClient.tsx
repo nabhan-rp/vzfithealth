@@ -48,8 +48,8 @@ export function ConnectorsPageClient() {
         }
         description={
           lang === 'id'
-            ? 'Kelola variabel multi-konektor terenkripsi AES-256-GCM per akun di Cloudflare Worker & D1, sinkronkan Strava/Google Fit/Garmin/Apple Health/Fitbit/VZ Green secara nyata, serta pantau makronutrisi Nusantara.'
-            : 'Manage per-user AES-256-GCM encrypted multi-connector variables in Cloudflare Worker & D1, run real Strava/Google Fit/Garmin/Apple Health/Fitbit/VZ Green sync, and track Nusantara macros.'
+            ? 'Kelola variabel multi-konektor terenkripsi AES-256-GCM per akun, sinkronkan Strava, Google Fit, Garmin, Apple Health, Fitbit, dan VZ Green secara nyata, serta pantau makronutrisi Nusantara.'
+            : 'Manage per-user AES-256-GCM encrypted multi-connector variables, run real Strava, Google Fit, Garmin, Apple Health, Fitbit, and VZ Green sync, and track Nusantara macros.'
         }
       />
 

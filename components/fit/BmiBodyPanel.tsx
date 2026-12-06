@@ -206,8 +206,8 @@ export function BmiBodyPanel({
             <span>
               {migratedBmiCount > 0
                 ? lang === 'id'
-                  ? `${migratedBmiCount} catatan BMI lokal (IndexedDB) otomatis ditautkan ke akun ${authUser.name}.`
-                  : `${migratedBmiCount} local IndexedDB BMI record(s) automatically bound to ${authUser.name}.`
+                  ? `${migratedBmiCount} catatan BMI lokal otomatis ditautkan ke akun ${authUser.name}.`
+                  : `${migratedBmiCount} local BMI record(s) automatically bound to ${authUser.name}.`
                 : lang === 'id'
                   ? `Tersimpan & tertaut ke akun ${authUser.name} (${authUser.email || 'vz.gay'}).`
                   : `Saved & bound to ${authUser.name} (${authUser.email || 'vz.gay'}).`}
@@ -220,11 +220,11 @@ export function BmiBodyPanel({
               <span>
                 {history.length > 0
                   ? lang === 'id'
-                    ? `${history.length} catatan BMI tersimpan lokal di IndexedDB · Masuk untuk menautkan otomatis ke akun vz.gay.`
-                    : `${history.length} BMI record(s) saved locally in IndexedDB · Sign in to auto-bind to your vz.gay account.`
+                    ? `${history.length} catatan BMI tersimpan lokal di perangkat · Masuk untuk menautkan otomatis ke akun vz.gay.`
+                    : `${history.length} BMI record(s) saved locally on your device · Sign in to auto-bind to your vz.gay account.`
                   : lang === 'id'
-                    ? 'Akses publik/tamu aktif · Catatan BMI disimpan lokal di IndexedDB dan otomatis ditautkan saat Anda masuk.'
-                    : 'Public guest access enabled · BMI logs save locally in IndexedDB and auto-bind once you sign in.'}
+                    ? 'Akses publik/tamu aktif · Catatan BMI disimpan lokal di perangkat dan otomatis ditautkan saat Anda masuk.'
+                    : 'Public guest access enabled · BMI logs save locally on your device and auto-bind once you sign in.'}
               </span>
             </div>
             <button

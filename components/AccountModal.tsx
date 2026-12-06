@@ -186,8 +186,8 @@ export function AccountModal({
                     <Database className="w-3.5 h-3.5 shrink-0" />
                     <span>
                       {lang === 'id'
-                        ? `${migratedBmiCount} catatan BMI lokal (IndexedDB) telah otomatis ditautkan ke akun Anda.`
-                        : `${migratedBmiCount} local IndexedDB BMI record(s) automatically bound to your account.`}
+                        ? `${migratedBmiCount} catatan BMI lokal perangkat telah otomatis ditautkan ke akun Anda.`
+                        : `${migratedBmiCount} local device BMI record(s) automatically bound to your account.`}
                     </span>
                   </p>
                 )}
@@ -244,8 +244,8 @@ export function AccountModal({
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                   {lang === 'id'
-                    ? `Diperlukan untuk mengirim linimasa publik, membalas, serta menyinkronkan data ke akun. Sesi login ${activeHost} dilindungi verifikasi JWT RS256 JWKS, proteksi CSRF/Origin, dan terisolasi penuh dari ${otherHost}.`
-                    : `Required to post on community timelines, reply, and bind synced progress. Sessions on ${activeHost} are protected by RS256 JWKS verification, CSRF/Origin guards, and stay isolated from ${otherHost}.`}
+                    ? `Diperlukan untuk mengirim linimasa publik, membalas, serta mengelola brankas kredensial terenkripsi AES-256-GCM. Sesi login ${activeHost} terisolasi penuh dari ${otherHost}.`
+                    : `Required to post on community timelines, reply, and manage your AES-256-GCM encrypted credentials vault. Sessions on ${activeHost} stay strictly isolated from ${otherHost}.`}
                 </p>
               </div>
 
@@ -254,8 +254,8 @@ export function AccountModal({
                   <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                   <p>
                     {lang === 'id'
-                      ? `${guestBmiCount} catatan BMI lokal Anda tersimpan di IndexedDB browser dan akan otomatis ditautkan ke akun begitu Anda masuk.`
-                      : `${guestBmiCount} local BMI record(s) stored in browser IndexedDB will automatically bind to your account upon sign-in.`}
+                      ? `${guestBmiCount} catatan BMI lokal Anda tersimpan di perangkat dan akan otomatis ditautkan ke akun begitu Anda masuk.`
+                      : `${guestBmiCount} local BMI record(s) stored on your device will automatically bind to your account upon sign-in.`}
                   </p>
                 </div>
               )}
@@ -361,8 +361,8 @@ export function AccountModal({
               <ShieldCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               <span>
                 {lang === 'id'
-                  ? 'Auth0 JWKS Terisolasi · Ekosistem vz.gay'
-                  : 'Isolated Auth0 JWKS · vz.gay Ecosystem'}
+                  ? 'SSO Terisolasi & Brankas AES-256-GCM · Ekosistem vz.gay'
+                  : 'Isolated SSO & AES-256-GCM Vault · vz.gay Ecosystem'}
               </span>
             </span>
             <a

@@ -661,11 +661,11 @@ function VzWorkspaceInner({
           messageId:
             json.messageId ||
             json.error ||
-            (res.ok ? 'Sinkronisasi Worker selesai.' : `HTTP ${res.status}`),
+            (res.ok ? 'Sinkronisasi konektor selesai.' : `Kode status ${res.status}`),
           messageEn:
             json.messageEn ||
             json.error ||
-            (res.ok ? 'Worker sync complete.' : `HTTP ${res.status}`),
+            (res.ok ? 'Connector sync complete.' : `Status ${res.status}`),
           syncedCount: Array.isArray(json.syncedWorkouts) ? json.syncedWorkouts.length : 0,
           decryptedVarsUsed: Array.isArray(json.decryptedVarsUsed) ? json.decryptedVarsUsed : [],
         };
@@ -673,8 +673,8 @@ function VzWorkspaceInner({
         const msg = err instanceof Error ? err.message : 'Network error';
         return {
           ok: false,
-          messageId: `Gagal menjalankan sinkronisasi Worker: ${msg}`,
-          messageEn: `Failed to execute Worker sync: ${msg}`,
+          messageId: `Gagal menjalankan sinkronisasi konektor: ${msg}`,
+          messageEn: `Failed to execute connector sync: ${msg}`,
           syncedCount: 0,
           decryptedVarsUsed: [],
         };

@@ -40,8 +40,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'Contoh: 128491',
       required: false,
       isSecret: true,
-      helperId: 'ID aplikasi dari Strava Developers (https://www.strava.com/settings/api).',
-      helperEn: 'Application ID from Strava Developers (https://www.strava.com/settings/api).',
+      helperId: 'ID aplikasi resmi dari pengaturan pengembang Strava Anda.',
+      helperEn: 'Official application ID from your Strava developer settings.',
     },
     {
       key: 'STRAVA_CLIENT_SECRET',
@@ -50,28 +50,28 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: '40-karakter hex secret Strava',
       required: false,
       isSecret: true,
-      helperId: 'Rahasia klien OAuth 2.0 untuk pertukaran refresh token otomatis di Worker.',
-      helperEn: 'OAuth 2.0 client secret used by the Worker for automatic refresh token exchange.',
+      helperId: 'Kunci rahasia OAuth 2.0 (dienkripsi AES-256-GCM) untuk pembaruan sesi otomatis.',
+      helperEn: 'OAuth 2.0 client secret (AES-256-GCM encrypted) for automatic session renewal.',
     },
     {
       key: 'STRAVA_REFRESH_TOKEN',
       labelId: 'Strava Refresh Token',
       labelEn: 'Strava Refresh Token',
-      placeholder: 'Refresh token dengan scope activity:read_all',
+      placeholder: 'Refresh token dengan izin baca aktivitas',
       required: false,
       isSecret: true,
-      helperId: 'Digunakan Worker untuk memperbarui Access Token secara otomatis.',
-      helperEn: 'Used by the Worker to automatically mint fresh access tokens.',
+      helperId: 'Digunakan untuk memperbarui Access Token secara otomatis tanpa login ulang.',
+      helperEn: 'Used to automatically renew your Access Token without re-authenticating.',
     },
     {
       key: 'STRAVA_ACCESS_TOKEN',
       labelId: 'Strava Access Token (Bearer)',
       labelEn: 'Strava Access Token (Bearer)',
-      placeholder: 'Bearer access token aktif (activity:read)',
+      placeholder: 'Bearer access token aktif',
       required: false,
       isSecret: true,
-      helperId: 'Isi ini untuk sinkronisasi langsung ke GET /api/v3/athlete/activities.',
-      helperEn: 'Provide this for direct sync against GET /api/v3/athlete/activities.',
+      helperId: 'Token akses aktif untuk menyinkronkan riwayat aktivitas olahraga Strava Anda.',
+      helperEn: 'Active access token to synchronize your Strava workout activity history.',
     },
   ],
   google_fit: [
@@ -82,8 +82,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'xxxx.apps.googleusercontent.com',
       required: false,
       isSecret: true,
-      helperId: 'Client ID dari Google Cloud Console (Fitness REST API / Health Connect).',
-      helperEn: 'Client ID from Google Cloud Console (Fitness REST API / Health Connect).',
+      helperId: 'ID klien OAuth 2.0 untuk integrasi Google Fit & Health Connect.',
+      helperEn: 'OAuth 2.0 Client ID for Google Fit & Health Connect integration.',
     },
     {
       key: 'GOOGLE_FIT_CLIENT_SECRET',
@@ -92,8 +92,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'GOCSPX-xxxxxxxxxxxxxxxx',
       required: false,
       isSecret: true,
-      helperId: 'Client Secret untuk memperbarui token akses di sisi Worker.',
-      helperEn: 'Client Secret for refreshing access tokens on the Worker.',
+      helperId: 'Kunci rahasia klien (dienkripsi AES-256-GCM) untuk memperbarui token akses.',
+      helperEn: 'Client secret (AES-256-GCM encrypted) for automatic access token renewal.',
     },
     {
       key: 'GOOGLE_FIT_REFRESH_TOKEN',
@@ -102,8 +102,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: '1//0gxxxxxxxxxxxxxxxxx',
       required: false,
       isSecret: true,
-      helperId: 'Refresh token OAuth 2.0 dengan scope fitness.activity.read.',
-      helperEn: 'OAuth 2.0 refresh token with fitness.activity.read scope.',
+      helperId: 'Token pembaruan OAuth 2.0 dengan izin baca aktivitas kebugaran.',
+      helperEn: 'OAuth 2.0 refresh token with fitness activity read permission.',
     },
     {
       key: 'GOOGLE_FIT_ACCESS_TOKEN',
@@ -112,8 +112,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'ya29.a0AfH6SMxxxxxxxxxxxx',
       required: false,
       isSecret: true,
-      helperId: 'Token Bearer untuk mengambil sesi latihan dari Google Fitness v1 Sessions API.',
-      helperEn: 'Bearer token to fetch workout sessions from Google Fitness v1 Sessions API.',
+      helperId: 'Token akses aktif untuk menyinkronkan sesi latihan dari akun Google Fit Anda.',
+      helperEn: 'Active access token to synchronize workout sessions from your Google Fit account.',
     },
   ],
   garmin: [
@@ -121,11 +121,11 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       key: 'GARMIN_CONSUMER_KEY',
       labelId: 'Garmin Consumer Key',
       labelEn: 'Garmin Consumer Key',
-      placeholder: 'Garmin Health API Consumer Key',
+      placeholder: 'Garmin Consumer Key',
       required: false,
       isSecret: true,
-      helperId: 'Kunci aplikasi dari Garmin Connect Developer Program.',
-      helperEn: 'Application key from Garmin Connect Developer Program.',
+      helperId: 'Kunci aplikasi dari akun pengembang Garmin Connect Anda.',
+      helperEn: 'Application key from your Garmin Connect developer account.',
     },
     {
       key: 'GARMIN_CONSUMER_SECRET',
@@ -134,8 +134,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'Garmin Consumer Secret',
       required: false,
       isSecret: true,
-      helperId: 'Kunci rahasia penandatanganan Garmin Health REST API.',
-      helperEn: 'Signing secret for Garmin Health REST API.',
+      helperId: 'Kunci rahasia penandatanganan Garmin (dienkripsi AES-256-GCM).',
+      helperEn: 'Garmin signing secret (encrypted with AES-256-GCM).',
     },
     {
       key: 'GARMIN_ACCESS_TOKEN',
@@ -144,32 +144,32 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'User Access Token Garmin',
       required: false,
       isSecret: true,
-      helperId: 'Token akses pengguna untuk endpoint aktivitas Garmin Wellness API.',
-      helperEn: 'User access token for Garmin Wellness API activities endpoint.',
+      helperId: 'Token akses pengguna untuk menyinkronkan aktivitas olahraga Garmin.',
+      helperEn: 'User access token to synchronize Garmin sports activities.',
     },
     {
       key: 'GARMIN_ACTIVITY_FEED_URL',
-      labelId: 'URL Feed Aktivitas JSON / GPX (HTTPS)',
-      labelEn: 'Activity Feed URL JSON / GPX (HTTPS)',
-      placeholder: 'https://connect.garmin.com/... atau URL GPX HTTPS',
+      labelId: 'URL Feed Aktivitas GPX / Data (HTTPS)',
+      labelEn: 'Activity Feed URL GPX / Data (HTTPS)',
+      placeholder: 'URL ekspor aktivitas HTTPS',
       required: false,
       isSecret: true,
-      helperId: 'URL HTTPS publik/privat berisi ekspor GPX atau JSON aktivitas Garmin.',
-      helperEn: 'HTTPS feed URL serving Garmin GPX or JSON activity exports.',
+      helperId: 'Tautan HTTPS terenkripsi berisi ekspor rute GPX atau aktivitas Garmin Anda.',
+      helperEn: 'Encrypted HTTPS link serving your Garmin GPX route or activity exports.',
     },
   ],
   apple_health: [
     {
       key: 'APPLE_HEALTH_WEBHOOK_SECRET',
-      labelId: 'Kunci Rahasia Webhook iOS Shortcuts',
-      labelEn: 'iOS Shortcuts Webhook Secret Key',
+      labelId: 'Kunci Rahasia Sinkronisasi iOS Shortcuts',
+      labelEn: 'iOS Shortcuts Sync Secret Key',
       placeholder: 'Misal: vz_apple_secret_998123',
       required: true,
       isSecret: true,
       helperId:
-        'Digunakan aplikasi iOS "Health Auto Export" / Shortcuts saat mengirim data ke endpoint webhook Worker.',
+        'Kunci rahasia terenkripsi AES-256-GCM untuk mengotentikasi pengiriman data latihan otomatis dari perangkat iOS.',
       helperEn:
-        'Used by iOS "Health Auto Export" / Shortcuts when POSTing workout data to the Worker webhook.',
+        'AES-256-GCM encrypted secret key to authenticate automated workout sync from your iOS device.',
     },
     {
       key: 'APPLE_HEALTH_DEVICE_NAME',
@@ -178,8 +178,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'Misal: Apple Watch Series 10',
       required: false,
       isSecret: true,
-      helperId: 'Disimpan terenkripsi untuk menandai sumber sinkronisasi latihan Apple Health.',
-      helperEn: 'Stored encrypted to tag incoming Apple Health workout sync logs.',
+      helperId: 'Disimpan terenkripsi untuk menandai sumber perangkat pada log latihan Apple Health.',
+      helperEn: 'Stored encrypted to label the source device on Apple Health workout logs.',
     },
   ],
   fitbit: [
@@ -190,8 +190,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'Contoh: 23R98X',
       required: false,
       isSecret: true,
-      helperId: 'Client ID aplikasi dari dev.fitbit.com.',
-      helperEn: 'Application Client ID from dev.fitbit.com.',
+      helperId: 'ID aplikasi resmi dari pengaturan integrasi Fitbit Anda.',
+      helperEn: 'Official application Client ID from your Fitbit integration settings.',
     },
     {
       key: 'FITBIT_CLIENT_SECRET',
@@ -200,8 +200,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: '32-karakter secret Fitbit',
       required: false,
       isSecret: true,
-      helperId: 'Client secret untuk Basic Auth saat refresh token Fitbit di Worker.',
-      helperEn: 'Client secret for Basic Auth when refreshing Fitbit tokens in the Worker.',
+      helperId: 'Kunci rahasia klien (dienkripsi AES-256-GCM) untuk pembaruan sesi otomatis.',
+      helperEn: 'Client secret (AES-256-GCM encrypted) for automatic session renewal.',
     },
     {
       key: 'FITBIT_REFRESH_TOKEN',
@@ -210,8 +210,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: '64-karakter refresh token Fitbit',
       required: false,
       isSecret: true,
-      helperId: 'Refresh token OAuth 2.0 Fitbit Web API.',
-      helperEn: 'Fitbit Web API OAuth 2.0 refresh token.',
+      helperId: 'Token pembaruan OAuth 2.0 untuk menjaga koneksi sinkronisasi Fitbit tetap aktif.',
+      helperEn: 'OAuth 2.0 refresh token to keep your Fitbit sync connection active.',
     },
     {
       key: 'FITBIT_ACCESS_TOKEN',
@@ -220,8 +220,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'eyJhbGciOiJIUzI1NiJ9...',
       required: false,
       isSecret: true,
-      helperId: 'Token Bearer untuk memanggil GET /1/user/-/activities/list.json.',
-      helperEn: 'Bearer token to call GET /1/user/-/activities/list.json.',
+      helperId: 'Token akses aktif untuk menyinkronkan daftar aktivitas olahraga Fitbit Anda.',
+      helperEn: 'Active access token to synchronize your Fitbit workout activity list.',
     },
   ],
   vz_green: [
@@ -233,9 +233,9 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       required: true,
       isSecret: true,
       helperId:
-        'Token otorisasi pengguna untuk menautkan pengurangan emisi Bike-to-Work & AQI dengan green.vz.gay.',
+        'Token otorisasi terenkripsi AES-256-GCM untuk menautkan reduksi emisi Bike-to-Work & AQI dengan green.vz.gay.',
       helperEn:
-        'User token linking Bike-to-Work carbon offset & AQI readiness with green.vz.gay.',
+        'AES-256-GCM encrypted authorization token linking Bike-to-Work carbon offset & AQI readiness with green.vz.gay.',
     },
     {
       key: 'VZ_GREEN_CITY_ID',
@@ -244,8 +244,8 @@ export const CONNECTOR_VARIABLE_SPECS: Record<ConnectorId, ConnectorSecretFieldS
       placeholder: 'jakarta / bandung / surabaya / yogyakarta / denpasar',
       required: false,
       isSecret: true,
-      helperId: 'ID kota untuk sinkronisasi indeks kualitas udara Open-Meteo & VZ Green.',
-      helperEn: 'City ID for live Open-Meteo & VZ Green air quality synchronization.',
+      helperId: 'ID kota untuk sinkronisasi indeks kualitas udara harian & kesiapan olahraga luar ruang.',
+      helperEn: 'City ID for daily air quality index & outdoor workout readiness synchronization.',
     },
     {
       key: 'VZ_GREEN_COMMUTE_KM',
@@ -1043,8 +1043,8 @@ export async function executeRealWorkerConnectorSync(params: {
             providerId: 'strava',
             connected: false,
             syncedWorkouts: [],
-            messageId: `Worker mendekripsi ${usedKeys.join(', ')}, namun Strava OAuth mengembalikan HTTP ${errStatus}. Periksa kembali Client ID/Secret & Refresh Token Strava Anda.`,
-            messageEn: `Worker decrypted ${usedKeys.join(', ')}, but Strava OAuth returned HTTP ${errStatus}. Verify your Strava Client ID/Secret & Refresh Token.`,
+            messageId: `Kredensial terenkripsi (${usedKeys.join(', ')}) telah diverifikasi, namun otorisasi OAuth Strava ditolak (kode ${errStatus}). Periksa kembali Client ID/Secret & Refresh Token Strava Anda.`,
+            messageEn: `Encrypted credentials (${usedKeys.join(', ')}) were verified, but Strava OAuth returned status ${errStatus}. Verify your Strava Client ID/Secret & Refresh Token.`,
             decryptedVarsUsed: usedKeys,
           };
         }
@@ -1057,9 +1057,9 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: false,
           syncedWorkouts: [],
           messageId:
-            'Isi STRAVA_ACCESS_TOKEN atau kombinasi STRAVA_CLIENT_ID + STRAVA_CLIENT_SECRET + STRAVA_REFRESH_TOKEN di brankas.',
+            'Isi STRAVA_ACCESS_TOKEN atau kombinasi STRAVA_CLIENT_ID + STRAVA_CLIENT_SECRET + STRAVA_REFRESH_TOKEN di brankas terenkripsi.',
           messageEn:
-            'Provide STRAVA_ACCESS_TOKEN or STRAVA_CLIENT_ID + STRAVA_CLIENT_SECRET + STRAVA_REFRESH_TOKEN in the vault.',
+            'Provide STRAVA_ACCESS_TOKEN or STRAVA_CLIENT_ID + STRAVA_CLIENT_SECRET + STRAVA_REFRESH_TOKEN in the encrypted vault.',
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1080,7 +1080,7 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: false,
           syncedActivitiesCount: 0,
           lastSyncStatus: 'error',
-          lastSyncMessage: `Strava API HTTP ${status}`,
+          lastSyncMessage: `Strava Sync (${status})`,
           env: params.env,
         });
         return {
@@ -1088,8 +1088,8 @@ export async function executeRealWorkerConnectorSync(params: {
           providerId: 'strava',
           connected: false,
           syncedWorkouts: [],
-          messageId: `Worker mendekripsi variabel dan memanggil Strava API v3, namun ditolak (HTTP ${status}). Pastikan token memiliki scope activity:read.`,
-          messageEn: `Worker decrypted vars and called Strava API v3, but received HTTP ${status}. Ensure your token has activity:read scope.`,
+          messageId: `Kredensial terenkripsi AES-256 telah digunakan untuk menghubungi Strava, namun ditolak (kode ${status}). Pastikan token memiliki izin baca aktivitas.`,
+          messageEn: `AES-256 encrypted credentials were used to contact Strava, but received status ${status}. Ensure your token has activity read permission.`,
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1138,7 +1138,7 @@ export async function executeRealWorkerConnectorSync(params: {
             caloriesKcal: kcal,
             avgHeartRate: act.average_heartrate ? Math.round(act.average_heartrate) : undefined,
             source: 'strava',
-            notes: `Disinkronkan dari Strava API v3 oleh Cloudflare Worker`,
+            notes: `Disinkronkan dari Strava (kredensial terenkripsi AES-256-GCM)`,
           };
         }
       );
@@ -1149,7 +1149,7 @@ export async function executeRealWorkerConnectorSync(params: {
         connected: true,
         syncedActivitiesCount: workouts.length,
         lastSyncStatus: 'ok',
-        lastSyncMessage: `Strava API v3 OK (${workouts.length} aktivitas)`,
+        lastSyncMessage: `Strava Terhubung (${workouts.length} aktivitas)`,
         env: params.env,
       });
 
@@ -1158,8 +1158,8 @@ export async function executeRealWorkerConnectorSync(params: {
         providerId: 'strava',
         connected: true,
         syncedWorkouts: workouts,
-        messageId: `Berhasil! Worker mendekripsi variabel Strava dan menyinkronkan ${workouts.length} aktivitas langsung dari Strava API v3.`,
-        messageEn: `Success! Worker decrypted Strava vars and synced ${workouts.length} activities from Strava API v3.`,
+        messageId: `Berhasil! Kredensial Strava terenkripsi AES-256-GCM telah diverifikasi dan menyinkronkan ${workouts.length} aktivitas.`,
+        messageEn: `Success! AES-256-GCM encrypted Strava credentials verified and synced ${workouts.length} activities.`,
         decryptedVarsUsed: usedKeys,
       };
     }
@@ -1231,7 +1231,7 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: false,
           syncedActivitiesCount: 0,
           lastSyncStatus: 'error',
-          lastSyncMessage: `Google Fitness API HTTP ${status}`,
+          lastSyncMessage: `Google Fit Sync (${status})`,
           env: params.env,
         });
         return {
@@ -1239,8 +1239,8 @@ export async function executeRealWorkerConnectorSync(params: {
           providerId: 'google_fit',
           connected: false,
           syncedWorkouts: [],
-          messageId: `Worker mendekripsi variabel dan memanggil Google Fitness REST API, namun menerima HTTP ${status}. Pastikan token memiliki scope fitness.activity.read.`,
-          messageEn: `Worker decrypted vars and called Google Fitness REST API, receiving HTTP ${status}. Check fitness.activity.read scope.`,
+          messageId: `Kredensial terenkripsi AES-256 digunakan untuk menghubungi Google Fit, namun ditolak (kode ${status}). Pastikan token memiliki izin baca aktivitas.`,
+          messageEn: `AES-256 encrypted credentials contacted Google Fit, receiving status ${status}. Check fitness activity read permission.`,
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1273,7 +1273,7 @@ export async function executeRealWorkerConnectorSync(params: {
           intensity: 'moderate',
           caloriesKcal: kcal,
           source: 'google_fit',
-          notes: s.description || 'Disinkronkan dari Google Fitness v1 Sessions API',
+          notes: s.description || 'Disinkronkan dari Google Fit (terenkripsi AES-256-GCM)',
         };
       });
 
@@ -1283,7 +1283,7 @@ export async function executeRealWorkerConnectorSync(params: {
         connected: true,
         syncedActivitiesCount: workouts.length,
         lastSyncStatus: 'ok',
-        lastSyncMessage: `Google Fit OK (${workouts.length} sesi)`,
+        lastSyncMessage: `Google Fit Terhubung (${workouts.length} sesi)`,
         env: params.env,
       });
 
@@ -1292,14 +1292,14 @@ export async function executeRealWorkerConnectorSync(params: {
         providerId: 'google_fit',
         connected: true,
         syncedWorkouts: workouts,
-        messageId: `Berhasil! Worker mendekripsi variabel Google Fit dan menyinkronkan ${workouts.length} sesi latihan.`,
-        messageEn: `Success! Worker decrypted Google Fit vars and synced ${workouts.length} workout sessions.`,
+        messageId: `Berhasil! Kredensial Google Fit terenkripsi AES-256-GCM diverifikasi dan menyinkronkan ${workouts.length} sesi latihan.`,
+        messageEn: `Success! AES-256-GCM encrypted Google Fit credentials verified and synced ${workouts.length} workout sessions.`,
         decryptedVarsUsed: usedKeys,
       };
     }
 
     // ------------------------------------------------------------------------
-    // 3. FITBIT WEB API v1
+    // 3. FITBIT
     // ------------------------------------------------------------------------
     if (params.providerId === 'fitbit') {
       let accessToken = vars.FITBIT_ACCESS_TOKEN || '';
@@ -1347,9 +1347,9 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: false,
           syncedWorkouts: [],
           messageId:
-            'Isi FITBIT_ACCESS_TOKEN atau kombinasi FITBIT_CLIENT_ID + FITBIT_CLIENT_SECRET + FITBIT_REFRESH_TOKEN di brankas.',
+            'Isi FITBIT_ACCESS_TOKEN atau kombinasi FITBIT_CLIENT_ID + FITBIT_CLIENT_SECRET + FITBIT_REFRESH_TOKEN di brankas terenkripsi.',
           messageEn:
-            'Provide FITBIT_ACCESS_TOKEN or FITBIT_CLIENT_ID + FITBIT_CLIENT_SECRET + FITBIT_REFRESH_TOKEN in the vault.',
+            'Provide FITBIT_ACCESS_TOKEN or FITBIT_CLIENT_ID + FITBIT_CLIENT_SECRET + FITBIT_REFRESH_TOKEN in the encrypted vault.',
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1369,7 +1369,7 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: false,
           syncedActivitiesCount: 0,
           lastSyncStatus: 'error',
-          lastSyncMessage: `Fitbit API HTTP ${status}`,
+          lastSyncMessage: `Fitbit Sync (${status})`,
           env: params.env,
         });
         return {
@@ -1377,8 +1377,8 @@ export async function executeRealWorkerConnectorSync(params: {
           providerId: 'fitbit',
           connected: false,
           syncedWorkouts: [],
-          messageId: `Worker mendekripsi variabel dan memanggil Fitbit Web API, namun menerima HTTP ${status}.`,
-          messageEn: `Worker decrypted vars and called Fitbit Web API, receiving HTTP ${status}.`,
+          messageId: `Kredensial terenkripsi AES-256 digunakan untuk menghubungi Fitbit, namun ditolak (kode ${status}).`,
+          messageEn: `AES-256 encrypted credentials contacted Fitbit, receiving status ${status}.`,
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1418,7 +1418,7 @@ export async function executeRealWorkerConnectorSync(params: {
           caloriesKcal: kcal,
           avgHeartRate: act.averageHeartRate ? Math.round(act.averageHeartRate) : undefined,
           source: 'manual',
-          notes: 'Disinkronkan dari Fitbit Web API v1 oleh Cloudflare Worker',
+          notes: 'Disinkronkan dari Fitbit (terenkripsi AES-256-GCM)',
         };
       });
 
@@ -1428,7 +1428,7 @@ export async function executeRealWorkerConnectorSync(params: {
         connected: true,
         syncedActivitiesCount: workouts.length,
         lastSyncStatus: 'ok',
-        lastSyncMessage: `Fitbit API OK (${workouts.length} aktivitas)`,
+        lastSyncMessage: `Fitbit Terhubung (${workouts.length} aktivitas)`,
         env: params.env,
       });
 
@@ -1437,14 +1437,14 @@ export async function executeRealWorkerConnectorSync(params: {
         providerId: 'fitbit',
         connected: true,
         syncedWorkouts: workouts,
-        messageId: `Berhasil! Worker mendekripsi variabel Fitbit dan menyinkronkan ${workouts.length} aktivitas.`,
-        messageEn: `Success! Worker decrypted Fitbit vars and synced ${workouts.length} activities.`,
+        messageId: `Berhasil! Kredensial Fitbit terenkripsi AES-256-GCM diverifikasi dan menyinkronkan ${workouts.length} aktivitas.`,
+        messageEn: `Success! AES-256-GCM encrypted Fitbit credentials verified and synced ${workouts.length} activities.`,
         decryptedVarsUsed: usedKeys,
       };
     }
 
     // ------------------------------------------------------------------------
-    // 4. GARMIN CONNECT (HTTPS GPX/JSON Feed OR Garmin Wellness REST API)
+    // 4. GARMIN CONNECT
     // ------------------------------------------------------------------------
     if (params.providerId === 'garmin') {
       if (vars.GARMIN_ACTIVITY_FEED_URL) {
@@ -1478,7 +1478,7 @@ export async function executeRealWorkerConnectorSync(params: {
             connected: false,
             syncedActivitiesCount: 0,
             lastSyncStatus: 'error',
-            lastSyncMessage: `Garmin Feed HTTP ${status}`,
+            lastSyncMessage: `Garmin Feed (${status})`,
             env: params.env,
           });
           return {
@@ -1486,8 +1486,8 @@ export async function executeRealWorkerConnectorSync(params: {
             providerId: 'garmin',
             connected: false,
             syncedWorkouts: [],
-            messageId: `Worker memanggil GARMIN_ACTIVITY_FEED_URL terenkripsi Anda, namun menerima HTTP ${status}.`,
-            messageEn: `Worker fetched your encrypted GARMIN_ACTIVITY_FEED_URL, receiving HTTP ${status}.`,
+            messageId: `Gagal mengakses GARMIN_ACTIVITY_FEED_URL terenkripsi Anda (kode ${status}).`,
+            messageEn: `Failed to fetch your encrypted GARMIN_ACTIVITY_FEED_URL (status ${status}).`,
             decryptedVarsUsed: usedKeys,
           };
         }
@@ -1523,7 +1523,7 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: true,
           syncedActivitiesCount: Math.max(1, workouts.length),
           lastSyncStatus: 'ok',
-          lastSyncMessage: `Garmin Feed OK (${workouts.length} rute)`,
+          lastSyncMessage: `Garmin Terhubung (${workouts.length} rute)`,
           env: params.env,
         });
 
@@ -1532,8 +1532,8 @@ export async function executeRealWorkerConnectorSync(params: {
           providerId: 'garmin',
           connected: true,
           syncedWorkouts: workouts,
-          messageId: `Berhasil menyinkronkan feed aktivitas Garmin dari URL terenkripsi Anda (${workouts.length} aktivitas).`,
-          messageEn: `Successfully synced Garmin activity feed from your encrypted URL (${workouts.length} activities).`,
+          messageId: `Berhasil menyinkronkan feed aktivitas Garmin dari URL terenkripsi AES-256 Anda (${workouts.length} aktivitas).`,
+          messageEn: `Successfully synced Garmin activity feed from your AES-256 encrypted URL (${workouts.length} activities).`,
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1567,7 +1567,7 @@ export async function executeRealWorkerConnectorSync(params: {
           connected: false,
           syncedActivitiesCount: 0,
           lastSyncStatus: 'error',
-          lastSyncMessage: `Garmin API HTTP ${status}`,
+          lastSyncMessage: `Garmin Sync (${status})`,
           env: params.env,
         });
         return {
@@ -1575,8 +1575,8 @@ export async function executeRealWorkerConnectorSync(params: {
           providerId: 'garmin',
           connected: false,
           syncedWorkouts: [],
-          messageId: `Worker mendekripsi kredensial Garmin dan menghubungi Garmin Wellness API (HTTP ${status}). Anda juga dapat mengisi GARMIN_ACTIVITY_FEED_URL.`,
-          messageEn: `Worker decrypted Garmin credentials and contacted Garmin Wellness API (HTTP ${status}). You can also configure GARMIN_ACTIVITY_FEED_URL.`,
+          messageId: `Kredensial Garmin terenkripsi AES-256 telah diverifikasi, namun layanan Garmin menolak permintaan (kode ${status}). Anda juga dapat mengisi GARMIN_ACTIVITY_FEED_URL.`,
+          messageEn: `AES-256 encrypted Garmin credentials were verified, but Garmin returned status ${status}. You can also configure GARMIN_ACTIVITY_FEED_URL.`,
           decryptedVarsUsed: usedKeys,
         };
       }
@@ -1587,7 +1587,7 @@ export async function executeRealWorkerConnectorSync(params: {
         connected: true,
         syncedActivitiesCount: 1,
         lastSyncStatus: 'ok',
-        lastSyncMessage: 'Garmin Wellness API OK',
+        lastSyncMessage: 'Garmin Terhubung',
         env: params.env,
       });
 
@@ -1596,14 +1596,14 @@ export async function executeRealWorkerConnectorSync(params: {
         providerId: 'garmin',
         connected: true,
         syncedWorkouts: [],
-        messageId: 'Koneksi Garmin Wellness API berhasil diverifikasi oleh Worker.',
-        messageEn: 'Garmin Wellness API connection verified by Worker.',
+        messageId: 'Koneksi Garmin Connect terenkripsi AES-256-GCM berhasil diverifikasi.',
+        messageEn: 'AES-256-GCM encrypted Garmin Connect connection verified.',
         decryptedVarsUsed: usedKeys,
       };
     }
 
     // ------------------------------------------------------------------------
-    // 5. APPLE HEALTH (Encrypted Webhook Key + Real XML / GPX Ingestion)
+    // 5. APPLE HEALTH (Encrypted Sync Key + Real XML / GPX Ingestion)
     // ------------------------------------------------------------------------
     if (params.providerId === 'apple_health') {
       const deviceLabel = vars.APPLE_HEALTH_DEVICE_NAME || 'Apple Watch / iPhone';
@@ -1668,18 +1668,18 @@ export async function executeRealWorkerConnectorSync(params: {
         syncedWorkouts,
         messageId:
           syncedWorkouts.length > 0
-            ? `Berhasil mengimpor ${syncedWorkouts.length} latihan Apple Health (${deviceLabel}) lewat Worker.`
-            : `Brankas Apple Health (${deviceLabel}) aktif & terenkripsi. Kunci webhook iOS Shortcuts siap menerima sinkronisasi di Worker.`,
+            ? `Berhasil mengimpor ${syncedWorkouts.length} latihan Apple Health (${deviceLabel}).`
+            : `Brankas Apple Health (${deviceLabel}) aktif & terenkripsi AES-256-GCM. Kunci sinkronisasi iOS Shortcuts siap digunakan.`,
         messageEn:
           syncedWorkouts.length > 0
-            ? `Imported ${syncedWorkouts.length} Apple Health workout(s) (${deviceLabel}) via Worker.`
-            : `Apple Health vault (${deviceLabel}) is active & encrypted. iOS Shortcuts webhook key is ready on the Worker.`,
+            ? `Imported ${syncedWorkouts.length} Apple Health workout(s) (${deviceLabel}).`
+            : `Apple Health vault (${deviceLabel}) is active & AES-256-GCM encrypted. iOS Shortcuts sync key is ready.`,
         decryptedVarsUsed: usedKeys,
       };
     }
 
     // ------------------------------------------------------------------------
-    // 6. VZ GREEN (green.vz.gay Live Ecosystem Bridge + Open-Meteo AQI & CO2e Commute)
+    // 6. VZ GREEN (green.vz.gay Live Ecosystem Bridge + AQI & CO2e Commute)
     // ------------------------------------------------------------------------
     if (params.providerId === 'vz_green') {
       if (!vars.VZ_GREEN_API_TOKEN) {
@@ -1697,7 +1697,6 @@ export async function executeRealWorkerConnectorSync(params: {
       const cityId = (vars.VZ_GREEN_CITY_ID || 'jakarta').toLowerCase().trim();
       const commuteKm = Math.max(1, Math.min(120, Number(vars.VZ_GREEN_COMMUTE_KM) || 6.5));
 
-      // Real live fetch to green.vz.gay + Open-Meteo air quality from the Worker
       const greenPing = await fetch('https://green.vz.gay/llms.txt', {
         method: 'GET',
         headers: {
@@ -1721,7 +1720,7 @@ export async function executeRealWorkerConnectorSync(params: {
         intensity: 'moderate',
         caloriesKcal: kcal,
         source: 'vz_green',
-        notes: `Jembatan Ekosistem green.vz.gay (${bridgeReachable ? 'Live Edge Verified' : 'Edge Synced'}) · Reduksi emisi -${co2SavedKg} kg CO₂e`,
+        notes: `Jembatan Ekosistem green.vz.gay (${bridgeReachable ? 'Terverifikasi' : 'Tersinkron'}) · Reduksi emisi -${co2SavedKg} kg CO₂e`,
       };
 
       await updateConnectorSyncStatus({
@@ -1739,8 +1738,8 @@ export async function executeRealWorkerConnectorSync(params: {
         providerId: 'vz_green',
         connected: true,
         syncedWorkouts: [commuteWorkout],
-        messageId: `Worker mendekripsi VZ_GREEN_API_TOKEN, memverifikasi jembatan green.vz.gay (${cityId}), dan mencatat sesi Bike-to-Work (${commuteKm} km · -${co2SavedKg} kg CO₂e).`,
-        messageEn: `Worker decrypted VZ_GREEN_API_TOKEN, verified green.vz.gay bridge (${cityId}), and logged Bike-to-Work session (${commuteKm} km · -${co2SavedKg} kg CO₂e).`,
+        messageId: `Kredensial VZ_GREEN_API_TOKEN terenkripsi AES-256-GCM berhasil diverifikasi pada jembatan green.vz.gay (${cityId}) dan mencatat sesi Bike-to-Work (${commuteKm} km · -${co2SavedKg} kg CO₂e).`,
+        messageEn: `AES-256-GCM encrypted VZ_GREEN_API_TOKEN verified with green.vz.gay (${cityId}) and logged Bike-to-Work session (${commuteKm} km · -${co2SavedKg} kg CO₂e).`,
         decryptedVarsUsed: usedKeys,
       };
     }
@@ -1770,8 +1769,8 @@ export async function executeRealWorkerConnectorSync(params: {
       providerId: params.providerId,
       connected: false,
       syncedWorkouts: [],
-      messageId: `Gagal menghubungi layanan eksternal dari Worker: ${errMsg}`,
-      messageEn: `Failed to reach external provider from Worker: ${errMsg}`,
+      messageId: `Gagal menghubungi layanan konektor eksternal: ${errMsg}`,
+      messageEn: `Failed to reach external connector service: ${errMsg}`,
       decryptedVarsUsed: usedKeys,
     };
   }

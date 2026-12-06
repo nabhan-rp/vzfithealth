@@ -53,7 +53,6 @@ export async function GET(req: NextRequest) {
     {
       actorKey,
       encryptionAlgorithm: 'AES-256-GCM (PBKDF2-SHA256 100k)',
-      storageBackend: 'Cloudflare D1 (vz_fit_db :: user_connector_secrets)',
       connectors,
     },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }

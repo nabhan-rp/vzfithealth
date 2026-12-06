@@ -44,8 +44,8 @@ export function BmiPageClient() {
         }
         description={
           lang === 'id'
-            ? 'Terbuka bebas untuk tamu dengan penyimpanan IndexedDB lokal, dan otomatis ditautkan ke akun vz.gay begitu Anda masuk.'
-            : 'Open to guests with local IndexedDB persistence, automatically bound to your vz.gay account once you sign in.'
+            ? 'Terbuka bebas untuk tamu dengan penyimpanan lokal perangkat, dan otomatis ditautkan ke akun vz.gay begitu Anda masuk.'
+            : 'Open to guests with local device storage, automatically bound to your vz.gay account once you sign in.'
         }
       />
 

@@ -167,9 +167,9 @@ export async function GET(req: NextRequest) {
               {pageSeo.path === '/' ? '' : pageSeo.path}
             </span>
             <span>·</span>
-            <span>Cloudflare Workers + Dual D1</span>
+            <span>Brankas Terenkripsi AES-256-GCM</span>
             <span>·</span>
-            <span>SSO Auth0 JWKS Terisolasi</span>
+            <span>SSO Ekosistem vz.gay</span>
           </div>
           <div style={{ fontWeight: 600, color: '#E2E8F0' }}>
             PT Galeri Langkah Bahagia Yuwana (galbay)

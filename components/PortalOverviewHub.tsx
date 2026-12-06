@@ -99,7 +99,7 @@ export function PortalOverviewHub({
             <p className={`text-xs font-semibold ${accentTextClass}`}>
               <span>{portal === 'fit' ? 'Ekosistem vz.gay · fit.vz.gay' : 'Ekosistem vz.gay · health.vz.gay'}</span>
               <span aria-hidden="true"> · </span>
-              <span>Cloudflare Workers</span>
+              <span>AES-256-GCM Encrypted</span>
             </p>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] text-balance">
@@ -115,8 +115,8 @@ export function PortalOverviewHub({
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
               {portal === 'fit'
                 ? lang === 'id'
-                  ? 'Setiap modul VZ Fit dipisahkan per halaman agar ringan dan cepat: kalkulator IMT standar Kemenkes Asia-Pasifik (terbuka untuk tamu via IndexedDB), log workout MET, impor rute .gpx, nutrisi Nusantara, hingga linimasa komunitas olahraga.'
-                  : 'Each VZ Fit module lives on its own lightweight page: Asia-Pacific/Kemenkes BMI calculator (open to guests via IndexedDB), MET workout logs, .gpx route imports, Nusantara nutrition, and an open sports community timeline.'
+                  ? 'Setiap modul VZ Fit dipisahkan per halaman agar ringan dan cepat: kalkulator IMT standar Kemenkes Asia-Pasifik (terbuka untuk tamu dengan simpanan lokal perangkat), log workout MET, impor rute .gpx, nutrisi Nusantara, hingga linimasa komunitas olahraga.'
+                  : 'Each VZ Fit module lives on its own lightweight page: Asia-Pacific/Kemenkes BMI calculator (open to guests with local device storage), MET workout logs, .gpx route imports, Nusantara nutrition, and an open sports community timeline.'
                 : lang === 'id'
                   ? 'Setiap layanan VZ Health disusun terpisah per halaman: agregasi RSS resmi Kemenkes RI, WHO, NIH, dan CDC, linimasa komunitas dukungan pemulihan beropsi anonim, check-in harian pribadi, serta direktori kegawatdaruratan.'
                   : 'Each VZ Health service is organized into focused pages: verified Kemenkes RI, WHO, NIH, and CDC RSS feeds, an anonymous-friendly recovery support timeline, personal daily check-ins, and an emergency hotline directory.'}
@@ -411,13 +411,13 @@ export function PortalOverviewHub({
               className="font-display text-xl font-bold text-slate-900 dark:text-white"
             >
               {lang === 'id'
-                ? 'Mulai sebagai Tamu di IndexedDB, Sinkronkan Kapan Saja dengan Akun vz.gay'
-                : 'Start as a Guest in IndexedDB, Sync Anytime with Your vz.gay Account'}
+                ? 'Mulai sebagai Tamu di Perangkat Anda, Sinkronkan Kapan Saja dengan Akun vz.gay'
+                : 'Start as a Guest on Your Device, Sync Anytime with Your vz.gay Account'}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {lang === 'id'
-                ? 'Data BMI lokal Anda tersimpan aman di browser dan otomatis tertaut saat login Auth0. Untuk mencatat workout, menghubungkan Strava/GPX, atau mengirim ke linimasa publik, masuk lewat akun vz.gay.'
-                : 'Local guest BMI records are stored in browser IndexedDB and automatically bound upon Auth0 sign-in. Sign in to log workouts, link Strava/GPX, or post to the public timeline.'}
+                ? 'Data BMI lokal Anda tersimpan aman di perangkat dan otomatis tertaut saat login akun. Untuk mencatat workout, menghubungkan Strava/GPX terenkripsi AES-256-GCM, atau mengirim ke linimasa publik, masuk lewat akun vz.gay.'
+                : 'Local guest BMI records are stored on your device and automatically bound upon sign-in. Sign in to log workouts, link AES-256-GCM encrypted Strava/GPX connectors, or post to the public timeline.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">

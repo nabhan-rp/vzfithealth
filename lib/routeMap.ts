@@ -21,9 +21,9 @@ export const FIT_MODULE_ROUTES: PortalNavRoute[] = [
     titleId: 'Kalkulator BMI / IMT & Metabolisme',
     titleEn: 'BMI / IMT & Metabolic Calculator',
     descId:
-      'Standar Kemenkes Asia-Pasifik & WHO dengan estimasi BMR, TDEE, dan target hidrasi harian. Terbuka untuk tamu (IndexedDB) dan otomatis tertaut saat login.',
+      'Standar Kemenkes Asia-Pasifik & WHO dengan estimasi BMR, TDEE, dan target hidrasi harian. Terbuka untuk tamu dan otomatis tertaut saat login.',
     descEn:
-      'Asia-Pacific/Kemenkes & WHO BMI standards with BMR, TDEE, and dynamic hydration targets. Open to guests (IndexedDB) and auto-bound on sign-in.',
+      'Asia-Pacific/Kemenkes & WHO BMI standards with BMR, TDEE, and dynamic hydration targets. Open to guests and auto-bound on sign-in.',
     portal: 'fit',
   },
   {

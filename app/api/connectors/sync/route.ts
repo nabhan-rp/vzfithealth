@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
   const verified = await verifyAuth0BearerToken(req.headers.get('authorization'));
   if (!verified) {
     return NextResponse.json(
-      { error: 'Unauthorized. Please sign in with Auth0 to run Worker sync.' },
+      { error: 'Unauthorized. Please sign in to synchronize connectors.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
     );
   }
