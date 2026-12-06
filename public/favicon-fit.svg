@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="vzFitBg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0A1813"/>
+      <stop offset="0.55" stop-color="#0F241C"/>
+      <stop offset="1" stop-color="#07110D"/>
+    </linearGradient>
+    <linearGradient id="vzFitAccent" x1="12" y1="14" x2="54" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#vzFitBg)"/>
+  <rect x="2.25" y="2.25" width="59.5" height="59.5" rx="12.75" stroke="url(#vzFitAccent)" stroke-width="1.5" stroke-opacity="0.38"/>
+  <!-- Crisp geometric V -->
+  <path d="M11.5 21H17.6L23.5 38.2L29.4 21H35.2L26.2 46H20.8L11.5 21Z" fill="#F8FAFC"/>
+  <!-- Emerald kinetic Z -->
+  <path d="M34.5 29.5H50.5L35 45.5H51.5" stroke="url(#vzFitAccent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Top-right kinetic runner pulse motif -->
+  <path d="M36 16.5H41L43.2 12.2L46.4 20.8L48.8 16.5H52.5" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

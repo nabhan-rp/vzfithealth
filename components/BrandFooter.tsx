@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CURRENT_DEV_VERSION } from '@/lib/changelogData';
 import { getModuleRoutesForPortal } from '@/lib/routeMap';
 import type { Language, PortalService } from '@/lib/types';
 
@@ -18,12 +19,20 @@ export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFoo
     <footer className="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-12 gap-8 text-xs text-slate-600 dark:text-slate-400">
         <div className="md:col-span-4 space-y-2.5">
-          <Link
-            href={homeHref}
-            className="font-display text-sm font-bold text-slate-900 dark:text-white hover:underline"
-          >
-            {portal === 'fit' ? 'VZ Fit (fit.vz.gay)' : 'VZ Health (health.vz.gay)'}
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={homeHref}
+              className="font-display text-sm font-bold text-slate-900 dark:text-white hover:underline"
+            >
+              {portal === 'fit' ? 'VZ Fit (fit.vz.gay)' : 'VZ Health (health.vz.gay)'}
+            </Link>
+            <Link
+              href="/changelog"
+              className="px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+            >
+              {CURRENT_DEV_VERSION} · Changelog
+            </Link>
+          </div>
           <p className="leading-relaxed max-w-md">
             {lang === 'id'
               ? 'Layanan 2-in-1 kebugaran, pelacakan BMI/IMT, portal berita RSS kesehatan resmi, dan linimasa komunitas pemulihan dalam satu monorepo Cloudflare Workers di ekosistem vz.gay.'
@@ -66,6 +75,17 @@ export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFoo
                 </Link>
               </li>
             ))}
+            <li>
+              <Link
+                href="/changelog"
+                className="hover:text-slate-900 dark:hover:text-white hover:underline font-medium"
+              >
+                {lang === 'id' ? 'Riwayat Versi' : 'Release Changelog'}{' '}
+                <span className="font-mono text-[11px] text-slate-400 dark:text-slate-500">
+                  /changelog
+                </span>
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -148,6 +168,14 @@ export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFoo
             </li>
             <li>
               <a
+                href="/humans.txt"
+                className="hover:text-slate-900 dark:hover:text-white hover:underline"
+              >
+                /humans.txt
+              </a>
+            </li>
+            <li>
+              <a
                 href="/robots.txt"
                 className="hover:text-slate-900 dark:hover:text-white hover:underline"
               >
@@ -161,6 +189,14 @@ export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFoo
               >
                 /sitemap.xml
               </a>
+            </li>
+            <li>
+              <Link
+                href="/changelog"
+                className="hover:text-slate-900 dark:hover:text-white hover:underline"
+              >
+                /changelog
+              </Link>
             </li>
           </ul>
         </div>

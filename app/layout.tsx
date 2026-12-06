@@ -2,7 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import { VzWorkspaceProvider } from '@/components/VzWorkspaceProvider';
 import { normalizeHostname } from '@/lib/hostRouter';
-import { resolvePortalBrandFromHeaders } from '@/lib/serviceBrand';
+import {
+  buildPageMetadata,
+  buildPortalJsonLd,
+  resolvePortalBrandFromHeaders,
+} from '@/lib/serviceBrand';
 import './globals.css';
 
 async function resolveLayoutContext() {
@@ -32,46 +36,13 @@ export async function generateViewport(): Promise<Viewport> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { brand } = await resolveLayoutContext();
-  return {
-    metadataBase: new URL(brand.canonicalUrl),
-    title: brand.pageTitle,
-    description: brand.seoDescription,
-    applicationName: brand.brandName,
-    keywords: brand.keywords,
-    manifest: `/api/pwa-manifest?portal=${brand.service}`,
-    alternates: {
-      canonical: brand.canonicalUrl,
-    },
-    openGraph: {
-      type: 'website',
-      url: brand.canonicalUrl,
-      siteName: brand.brandName,
-      title: brand.pageTitle,
-      description: brand.seoDescription,
-      images: [
-        {
-          url: brand.ogImagePath,
-          width: 1280,
-          height: 720,
-          alt: brand.ogImageAlt,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: brand.pageTitle,
-      description: brand.seoDescription,
-      images: [brand.ogImagePath],
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+  return buildPageMetadata(brand.service, 'overview');
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { brand, requestHostname } = await resolveLayoutContext();
+  const jsonLd = buildPortalJsonLd(brand, 'overview');
+  const origin = `https://${brand.host}`;
 
   return (
     <html lang="id" suppressHydrationWarning>
@@ -81,6 +52,35 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link
           href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
           rel="stylesheet"
+        />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href={`${origin}/llms.txt`}
+          title={`${brand.brandName} AI Guide (llms.txt)`}
+        />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href={`${origin}/llms-full.txt`}
+          title={`${brand.brandName} Full AI Reference (llms-full.txt)`}
+        />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href={`${origin}/llvm.txt`}
+          title={`${brand.brandName} AI Alias Guide (llvm.txt)`}
+        />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href={`${origin}/llvm-full.txt`}
+          title={`${brand.brandName} Full AI Alias Reference (llvm-full.txt)`}
+        />
+        <link rel="author" type="text/plain" href={`${origin}/humans.txt`} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
       <body suppressHydrationWarning>

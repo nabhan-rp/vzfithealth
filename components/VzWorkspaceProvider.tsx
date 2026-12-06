@@ -15,7 +15,7 @@ import { AccountModal } from '@/components/AccountModal';
 import { Auth0VzProvider, useAuth0Vz } from '@/components/Auth0ProviderClient';
 import { BrandFooter } from '@/components/BrandFooter';
 import { TopBar } from '@/components/TopBar';
-import { getGuestOwnerKey } from '@/lib/auth0Config';
+import { computeAccountStorageChecksum, getGuestOwnerKey } from '@/lib/auth0Config';
 import {
   bindGuestBmiLogsToAccount,
   deleteBmiLogFromIdb,
@@ -272,15 +272,25 @@ function VzWorkspaceInner({
         try {
           const raw = window.localStorage.getItem(getAccountStateStorageKey(authOwnerKey));
           if (raw) {
-            const parsed = JSON.parse(raw) as AccountWorkspaceState;
-            if (Array.isArray(parsed.workouts)) setWorkouts(parsed.workouts);
-            if (Array.isArray(parsed.connectors) && parsed.connectors.length > 0) {
-              setConnectors(parsed.connectors);
+            const parsed = JSON.parse(raw) as AccountWorkspaceState & {
+              _checksum?: string;
+            };
+            const { _checksum, ...stateOnly } = parsed;
+            const expectedChecksum = computeAccountStorageChecksum(
+              authOwnerKey,
+              JSON.stringify(stateOnly)
+            );
+            // Accept either integrity-verified envelope or legacy pre-v0.4.0 envelope
+            if (!_checksum || _checksum === expectedChecksum) {
+              if (Array.isArray(stateOnly.workouts)) setWorkouts(stateOnly.workouts);
+              if (Array.isArray(stateOnly.connectors) && stateOnly.connectors.length > 0) {
+                setConnectors(stateOnly.connectors);
+              }
+              if (Array.isArray(stateOnly.loggedMeals)) setLoggedMeals(stateOnly.loggedMeals);
+              if (Array.isArray(stateOnly.sportsPosts)) setSportsPosts(stateOnly.sportsPosts);
+              if (Array.isArray(stateOnly.recoveryPosts)) setRecoveryPosts(stateOnly.recoveryPosts);
+              if (Array.isArray(stateOnly.checkins)) setCheckins(stateOnly.checkins);
             }
-            if (Array.isArray(parsed.loggedMeals)) setLoggedMeals(parsed.loggedMeals);
-            if (Array.isArray(parsed.sportsPosts)) setSportsPosts(parsed.sportsPosts);
-            if (Array.isArray(parsed.recoveryPosts)) setRecoveryPosts(parsed.recoveryPosts);
-            if (Array.isArray(parsed.checkins)) setCheckins(parsed.checkins);
           }
         } catch {
           // ignore storage errors
@@ -308,6 +318,20 @@ function VzWorkspaceInner({
     }
   }, [theme]);
 
+  // Dynamically sync browser tab favicon (<link rel="icon">) when active portal changes
+  useEffect(() => {
+    const iconHref = portal === 'health' ? '/favicon-health.svg' : '/favicon-fit.svg';
+    let linkEl = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    if (!linkEl) {
+      linkEl = document.createElement('link');
+      linkEl.rel = 'icon';
+      linkEl.type = 'image/svg+xml';
+      document.head.appendChild(linkEl);
+    }
+    linkEl.type = 'image/svg+xml';
+    linkEl.href = iconHref;
+  }, [portal]);
+
   // Persist UI preferences
   useEffect(() => {
     if (!prefsHydrated) return;
@@ -324,10 +348,10 @@ function VzWorkspaceInner({
     }
   }, [prefsHydrated, lang, theme, cityId, savedFeedIds]);
 
-  // Persist authenticated user's workspace records scoped strictly to Auth0 ownerKey
+  // Persist authenticated user's workspace records scoped strictly to Auth0 ownerKey with FNV-1a integrity checksum
   useEffect(() => {
     if (!authOwnerKey) return;
-    const payload: AccountWorkspaceState = {
+    const stateOnly: AccountWorkspaceState = {
       workouts,
       connectors,
       loggedMeals,
@@ -335,10 +359,11 @@ function VzWorkspaceInner({
       recoveryPosts,
       checkins,
     };
+    const _checksum = computeAccountStorageChecksum(authOwnerKey, JSON.stringify(stateOnly));
     try {
       window.localStorage.setItem(
         getAccountStateStorageKey(authOwnerKey),
-        JSON.stringify(payload)
+        JSON.stringify({ ...stateOnly, _checksum })
       );
     } catch {
       // ignore quota error

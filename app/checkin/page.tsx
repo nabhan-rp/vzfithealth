@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
 import { CheckinPageClient } from '@/components/pages/CheckinPageClient';
+import { buildPageMetadata } from '@/lib/serviceBrand';
 
-export const metadata: Metadata = {
-  title: 'Check-in Harian Pemulihan — VZ Health (health.vz.gay)',
-  description:
-    'Catat durasi tidur, hidrasi, nadi istirahat, suasana hati, tingkat stres, dan kebiasaan pemulihan harian di health.vz.gay.',
-  alternates: { canonical: 'https://health.vz.gay/checkin' },
-};
+export const metadata: Metadata = buildPageMetadata('health', 'checkin');
 
 export default function CheckinPage() {
   return <CheckinPageClient />;

@@ -21,10 +21,19 @@ import {
   sanitizeHttpsAvatarUrl,
   sanitizeSsoReturnTo,
   shouldRestoreSubdomainSession,
+  VZ_CLIENT_HEADER_VALUE,
   type Auth0RuntimeConfig,
+  type TokenVerificationMethod,
   type VzAuthUser,
 } from '@/lib/auth0Config';
 import type { PortalService } from '@/lib/types';
+
+export interface ServerSessionVerificationState {
+  verified: boolean;
+  verificationMethod: TokenVerificationMethod | null;
+  checkedAt: number | null;
+  expiresAt: number | null;
+}
 
 interface Auth0BridgeValue {
   user: VzAuthUser | null;
@@ -33,9 +42,11 @@ interface Auth0BridgeValue {
   authError: string | null;
   config: Auth0RuntimeConfig;
   isIframePreview: boolean;
+  sessionSecurity: ServerSessionVerificationState;
   login: () => Promise<void>;
   signup: () => Promise<void>;
-  logout: () => Promise<void>;
+  logout: (options?: { localSubdomainOnly?: boolean }) => Promise<void>;
+  verifyServerSession: () => Promise<boolean>;
   getAccessToken: () => Promise<string | null>;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }
@@ -101,6 +112,13 @@ function getInitialConfig(portal: PortalService): Auth0RuntimeConfig {
   };
 }
 
+const INITIAL_SECURITY_STATE: ServerSessionVerificationState = {
+  verified: false,
+  verificationMethod: null,
+  checkedAt: null,
+  expiresAt: null,
+};
+
 interface Auth0VzProviderProps {
   portal: PortalService;
   children: ReactNode;
@@ -112,6 +130,8 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [user, setUser] = useState<VzAuthUser | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [sessionSecurity, setSessionSecurity] =
+    useState<ServerSessionVerificationState>(INITIAL_SECURITY_STATE);
 
   const clientRef = useRef<Auth0Client | null>(null);
   // Access tokens remain strictly in volatile JS memory (never written to localStorage/URLs)
@@ -132,6 +152,42 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
     });
     clientRef.current = client;
     return client;
+  }, []);
+
+  const verifyTokenAgainstServer = useCallback(async (token: string): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/auth/session', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'X-Requested-With': VZ_CLIENT_HEADER_VALUE,
+        },
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        setSessionSecurity(INITIAL_SECURITY_STATE);
+        return false;
+      }
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        verificationMethod?: TokenVerificationMethod;
+        expiresAt?: number;
+      };
+      if (data.authenticated) {
+        setSessionSecurity({
+          verified: true,
+          verificationMethod: data.verificationMethod ?? 'auth0_userinfo',
+          checkedAt: Date.now(),
+          expiresAt: typeof data.expiresAt === 'number' ? data.expiresAt : null,
+        });
+        return true;
+      }
+      setSessionSecurity(INITIAL_SECURITY_STATE);
+      return false;
+    } catch {
+      setSessionSecurity(INITIAL_SECURITY_STATE);
+      return false;
+    }
   }, []);
 
   useEffect(() => {
@@ -175,6 +231,7 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
         if (!active) return;
         setAuthError(errDesc ? `${errCode}: ${errDesc}` : errCode);
         setUser(null);
+        setSessionSecurity(INITIAL_SECURITY_STATE);
         setIsLoading(false);
       });
       return () => {
@@ -195,6 +252,7 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
       queueMicrotask(() => {
         if (!active) return;
         setUser(null);
+        setSessionSecurity(INITIAL_SECURITY_STATE);
         setIsLoading(false);
       });
       return () => {
@@ -241,17 +299,40 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
           const mapped = mapSdkUser(rawUser, portal);
           if (active) {
             setUser(mapped);
-            if (!mapped) writeSubdomainOptIn(portal, false);
+            if (!mapped) {
+              writeSubdomainOptIn(portal, false);
+              setSessionSecurity(INITIAL_SECURITY_STATE);
+            } else {
+              try {
+                const token = await client.getTokenSilently({
+                  authorizationParams: {
+                    scope: 'openid profile email',
+                    ...(runtimeCfg.audience ? { audience: runtimeCfg.audience } : {}),
+                  },
+                });
+                if (token && active) {
+                  memoryTokenRef.current = {
+                    token,
+                    expiresAt: Date.now() + 2 * 60 * 1000,
+                  };
+                  await verifyTokenAgainstServer(token);
+                }
+              } catch {
+                // Silent token check optional
+              }
+            }
           }
         } else {
           memoryTokenRef.current = null;
           setUser(null);
+          setSessionSecurity(INITIAL_SECURITY_STATE);
           writeSubdomainOptIn(portal, false);
         }
       } catch (err) {
         if (!active) return;
         memoryTokenRef.current = null;
         setUser(null);
+        setSessionSecurity(INITIAL_SECURITY_STATE);
         if (hasCallbackCode) {
           setAuthError(
             err instanceof Error ? err.message : 'Gagal menyelesaikan proses login Auth0.'
@@ -267,7 +348,7 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
       active = false;
       window.clearTimeout(timeoutId);
     };
-  }, [portal, getOrCreateClient]);
+  }, [portal, getOrCreateClient, verifyTokenAgainstServer]);
 
   const startAuthFlow = useCallback(
     async (mode: 'login' | 'signup') => {
@@ -291,15 +372,33 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
         writeSubdomainOptIn(portal, true);
 
         if (isIframePreview) {
-          // Inside AI Studio / cross-origin iframe preview, redirect inside iframe is blocked by Auth0 X-Frame-Options
           await client.loginWithPopup({ authorizationParams });
           const authed = await client.isAuthenticated();
           if (authed) {
             const rawUser = await client.getUser();
-            setUser(mapSdkUser(rawUser, portal));
+            const mapped = mapSdkUser(rawUser, portal);
+            setUser(mapped);
+            try {
+              const token = await client.getTokenSilently({
+                authorizationParams: {
+                  scope: 'openid profile email',
+                  ...(config.audience ? { audience: config.audience } : {}),
+                },
+              });
+              if (token) {
+                memoryTokenRef.current = {
+                  token,
+                  expiresAt: Date.now() + 2 * 60 * 1000,
+                };
+                await verifyTokenAgainstServer(token);
+              }
+            } catch {
+              // ignore silent token failure
+            }
           } else {
             writeSubdomainOptIn(portal, false);
             setUser(null);
+            setSessionSecurity(INITIAL_SECURITY_STATE);
           }
           setIsLoading(false);
           return;
@@ -316,35 +415,59 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
         setAuthError(msg);
       }
     },
-    [config, getOrCreateClient, isIframePreview, portal]
+    [config, getOrCreateClient, isIframePreview, portal, verifyTokenAgainstServer]
   );
 
   const login = useCallback(() => startAuthFlow('login'), [startAuthFlow]);
   const signup = useCallback(() => startAuthFlow('signup'), [startAuthFlow]);
 
-  const logout = useCallback(async () => {
-    memoryTokenRef.current = null;
-    writeSubdomainOptIn(portal, false);
-    setUser(null);
-    setAuthError(null);
+  const logout = useCallback(
+    async (options?: { localSubdomainOnly?: boolean }) => {
+      const existingToken = memoryTokenRef.current?.token ?? null;
+      memoryTokenRef.current = null;
+      writeSubdomainOptIn(portal, false);
+      setUser(null);
+      setAuthError(null);
+      setSessionSecurity(INITIAL_SECURITY_STATE);
 
-    if (typeof window === 'undefined') return;
-    try {
-      const client = await getOrCreateClient(config);
-      // Isolated subdomain logout: when inside iframe preview, avoid full-frame redirect trap
-      if (isIframePreview) {
-        await client.logout({ openUrl: false });
+      if (typeof window === 'undefined') return;
+
+      // Purge server-side SHA-256 token verification cache immediately
+      if (existingToken) {
+        try {
+          await fetch('/api/auth/session', {
+            method: 'DELETE',
+            headers: {
+              Authorization: `Bearer ${existingToken}`,
+              'X-Requested-With': VZ_CLIENT_HEADER_VALUE,
+            },
+          });
+        } catch {
+          // ignore network errors during logout purge
+        }
+      }
+
+      if (options?.localSubdomainOnly) {
         return;
       }
-      await client.logout({
-        logoutParams: {
-          returnTo: config.logoutReturnTo,
-        },
-      });
-    } catch {
-      // Local subdomain state already cleared
-    }
-  }, [config, getOrCreateClient, isIframePreview, portal]);
+
+      try {
+        const client = await getOrCreateClient(config);
+        if (isIframePreview) {
+          await client.logout({ openUrl: false });
+          return;
+        }
+        await client.logout({
+          logoutParams: {
+            returnTo: config.logoutReturnTo,
+          },
+        });
+      } catch {
+        // Local subdomain state already cleared
+      }
+    },
+    [config, getOrCreateClient, isIframePreview, portal]
+  );
 
   const getAccessToken = useCallback(async (): Promise<string | null> => {
     if (!user) return null;
@@ -374,9 +497,19 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
     }
   }, [config, getOrCreateClient, user]);
 
+  const verifyServerSession = useCallback(async (): Promise<boolean> => {
+    const token = await getAccessToken();
+    if (!token) {
+      setSessionSecurity(INITIAL_SECURITY_STATE);
+      return false;
+    }
+    return verifyTokenAgainstServer(token);
+  }, [getAccessToken, verifyTokenAgainstServer]);
+
   const authFetch = useCallback(
     async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const headers = new Headers(init?.headers);
+      headers.set('X-Requested-With', VZ_CLIENT_HEADER_VALUE);
       const token = await getAccessToken();
       if (token) {
         headers.set('Authorization', `Bearer ${token}`);
@@ -394,9 +527,11 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
       authError,
       config,
       isIframePreview,
+      sessionSecurity,
       login,
       signup,
       logout,
+      verifyServerSession,
       getAccessToken,
       authFetch,
     }),
@@ -406,9 +541,11 @@ export function Auth0VzProvider({ portal, children }: Auth0VzProviderProps) {
       authError,
       config,
       isIframePreview,
+      sessionSecurity,
       login,
       signup,
       logout,
+      verifyServerSession,
       getAccessToken,
       authFetch,
     ]

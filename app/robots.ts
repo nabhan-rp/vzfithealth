@@ -1,16 +1,39 @@
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
+  const allowedPaths = [
+    '/',
+    '/changelog',
+    '/llms.txt',
+    '/llms-full.txt',
+    '/llvm.txt',
+    '/llvm-full.txt',
+    '/humans.txt',
+    '/api/og',
+    '/api/icon',
+  ];
+
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/llms.txt', '/llms-full.txt', '/llvm.txt', '/llvm-full.txt'],
+        allow: allowedPaths,
         disallow: ['/api/private/'],
       },
       {
-        userAgent: ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'OAI-SearchBot'],
-        allow: ['/', '/llms.txt', '/llms-full.txt', '/llvm.txt', '/llvm-full.txt'],
+        userAgent: [
+          'GPTBot',
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'ClaudeBot',
+          'Claude-Web',
+          'PerplexityBot',
+          'Google-Extended',
+          'Googlebot',
+          'Applebot-Extended',
+          'CCBot',
+        ],
+        allow: allowedPaths,
       },
     ],
     sitemap: ['https://fit.vz.gay/sitemap.xml', 'https://health.vz.gay/sitemap.xml'],

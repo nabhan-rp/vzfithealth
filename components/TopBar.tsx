@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { LogIn, Menu, X } from 'lucide-react';
+import { VzMonogramIcon } from '@/components/VzMonogramIcon';
 import type { VzAuthUser } from '@/lib/auth0Config';
 import { getModuleRoutesForPortal, isNavHrefActive } from '@/lib/routeMap';
 import type { Language, PortalService } from '@/lib/types';
@@ -58,12 +59,13 @@ export function TopBar({
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Single-line Brand Monogram + Wordmark */}
         <Link
           href={homeHref}
-          className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
         >
-          {brandTitle}
+          <VzMonogramIcon portal={portal} className="w-7 h-7" />
+          <span>{brandTitle}</span>
         </Link>
 
         {/* Zone 2: 5 real Next.js App Router single-line links */}
