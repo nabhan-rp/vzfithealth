@@ -3,9 +3,9 @@ import {
   checkApiRateLimit,
   deriveSsoOwnerKey,
   validateApiRequestSecurity,
-  verifyAuth0BearerToken,
+  verifyVzBearerToken,
   VZ_CLIENT_HEADER_NAME,
-} from '@/lib/auth0Config';
+} from '@/lib/vzAccountsAuth';
 import {
   executeRealWorkerConnectorSync,
   isValidConnectorId,
@@ -51,10 +51,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const verified = await verifyAuth0BearerToken(req.headers.get('authorization'));
+  const verified = await verifyVzBearerToken(req.headers.get('authorization'));
   if (!verified) {
     return NextResponse.json(
-      { error: 'Unauthorized. Please sign in to synchronize connectors.' },
+      { error: 'Unauthorized. Please sign in with Akun VZ to synchronize connectors.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -96,12 +96,17 @@ export async function POST(req: NextRequest) {
 
   const syncResult = await executeRealWorkerConnectorSync({
     actorKey,
+    actorKeyCandidates: verified.actorKeyCandidatesFit,
     providerId: body.providerId,
     userWeightKg: weightKg,
     xmlOrGpxPayload,
   });
 
-  const connectors = await listUserConnectorVaultSummary(actorKey);
+  const connectors = await listUserConnectorVaultSummary(
+    actorKey,
+    undefined,
+    verified.actorKeyCandidatesFit
+  );
 
   return NextResponse.json(
     {

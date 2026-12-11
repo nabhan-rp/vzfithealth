@@ -588,10 +588,10 @@ export function ConnectorsAndNutritionPanel({
               <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>
                 {authUser
-                  ? `${authUser.ownerKey} · ${totalEncryptedVarsAcrossAll} vars`
+                  ? `${authUser.name} · ${totalEncryptedVarsAcrossAll} vars`
                   : lang === 'id'
-                    ? 'Tamu (Butuh Login Auth0)'
-                    : 'Guest (Auth0 Login Required)'}
+                    ? 'Tamu (Butuh Masuk Akun VZ)'
+                    : 'Guest (VZ Account Required)'}
               </span>
             </div>
           </div>
@@ -617,8 +617,8 @@ export function ConnectorsAndNutritionPanel({
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
                 {lang === 'id'
-                  ? 'Masuk Akun vz.gay (Auth0) untuk Mengelola Brankas Variabel Terenkripsi Anda'
-                  : 'Sign In with vz.gay (Auth0) to Manage Your Personal Encrypted Variables Vault'}
+                  ? 'Masuk dengan Akun VZ untuk Mengelola Brankas Variabel Terenkripsi Anda'
+                  : 'Sign In with VZ Account to Manage Your Personal Encrypted Variables Vault'}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
                 {lang === 'id'
@@ -632,7 +632,7 @@ export function ConnectorsAndNutritionPanel({
               className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
-              <span>{lang === 'id' ? 'Masuk Akun Auth0' : 'Sign In (Auth0)'}</span>
+              <span>{lang === 'id' ? 'Masuk dengan Akun VZ' : 'Sign In with VZ Account'}</span>
             </button>
           </div>
         ) : (

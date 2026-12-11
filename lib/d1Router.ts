@@ -18,6 +18,10 @@ export interface KvNamespaceLike {
   delete(key: string): Promise<void>;
 }
 
+export interface ServiceFetcherLike {
+  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+}
+
 export interface FitHealthD1Env {
   /** Dedicated D1 database for VZ Fit (fit.vz.gay) — vz_fit_db */
   DB_FIT?: D1DatabaseLike;
@@ -27,6 +31,12 @@ export interface FitHealthD1Env {
   FIT_HEALTH_CACHE_KV?: KvNamespaceLike;
   /** Optional Worker master key override for AES-256-GCM vault */
   VAULT_MASTER_KEY?: string;
+  /** Optional Cloudflare Service Binding to vzaccounts (accounts.vz.gay) */
+  VZACCOUNTS?: ServiceFetcherLike;
+  /** Shared secret for internal read-only RPC calls from myaccount.vz.gay */
+  INTERNAL_RPC_SECRET?: string;
+  /** Optional Akun VZ issuer override */
+  VZ_ACCOUNTS_ISSUER?: string;
 }
 
 export interface ResolvedServiceD1 {

@@ -234,8 +234,8 @@ export function SportsCommunityTimeline({
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {lang === 'id'
-                ? 'Pengunjung tamu dapat membaca seluruh kiriman publik. Masuk dengan akun vz.gay (Auth0) untuk mengirim, membalas, atau memberi apresiasi.'
-                : 'Guests can browse all public updates freely. Sign in with your vz.gay Auth0 account to post, reply, or send cheers.'}
+                ? 'Pengunjung tamu dapat membaca seluruh kiriman publik. Masuk dengan Akun VZ untuk mengirim, membalas, atau memberi apresiasi.'
+                : 'Guests can browse all public updates freely. Sign in with your VZ Account to post, reply, or send cheers.'}
             </p>
           </div>
           <button
@@ -244,7 +244,7 @@ export function SportsCommunityTimeline({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
-            <span>{lang === 'id' ? 'Masuk dengan Akun vz.gay' : 'Sign In with vz.gay'}</span>
+            <span>{lang === 'id' ? 'Masuk dengan Akun VZ' : 'Sign In with VZ Account'}</span>
           </button>
         </div>
       )}

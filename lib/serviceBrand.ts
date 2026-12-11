@@ -125,7 +125,7 @@ const PAGE_SEO_CATALOG: Record<string, PageSeoEntry> = {
     title: 'Kalkulator BMI / IMT Kemenkes & WHO | VZ Fit (fit.vz.gay)',
     ogHeadline: 'Kalkulator BMI / IMT Asia-Pasifik Kemenkes RI, BMR & Target Hidrasi',
     description:
-      'Hitung Indeks Massa Tubuh (IMT) standar Kemenkes Asia-Pasifik & WHO, BMR, TDEE, dan target hidrasi harian dengan simpan lokal IndexedDB & SSO Auth0.',
+      'Hitung Indeks Massa Tubuh (IMT) standar Kemenkes Asia-Pasifik & WHO, BMR, TDEE, dan target hidrasi harian dengan simpan lokal perangkat & Akun VZ.',
     keywords: ['kalkulator BMI', 'IMT Kemenkes Asia-Pasifik', 'BMR TDEE', 'fit.vz.gay', 'VZ Fit'],
   },
   'fit:workouts': {
@@ -215,7 +215,7 @@ const PAGE_SEO_CATALOG: Record<string, PageSeoEntry> = {
     title: `Changelog Pengembangan (${CURRENT_DEV_VERSION}) | VZ Fit & Health`,
     ogHeadline: `Riwayat Rilis & Changelog Pengembangan (${CURRENT_DEV_VERSION})`,
     description:
-      'Catatan rilis teknis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.4.0-dev) monorepo 2-in-1 VZ Fit (fit.vz.gay) & VZ Health di Cloudflare Workers.',
+      'Catatan rilis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.5.0-dev) platform 2-in-1 VZ Fit (fit.vz.gay) & VZ Health di ekosistem vz.gay.',
     keywords: ['changelog VZ Fit', 'changelog VZ Health', CURRENT_DEV_VERSION, 'fit.vz.gay', 'health.vz.gay'],
   },
   'health:changelog': {
@@ -225,7 +225,7 @@ const PAGE_SEO_CATALOG: Record<string, PageSeoEntry> = {
     title: `Changelog Pengembangan (${CURRENT_DEV_VERSION}) | VZ Health & Fit`,
     ogHeadline: `Riwayat Rilis & Changelog Pengembangan (${CURRENT_DEV_VERSION})`,
     description:
-      'Catatan rilis teknis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.4.0-dev) monorepo 2-in-1 VZ Health (health.vz.gay) & VZ Fit di Cloudflare Workers.',
+      'Catatan rilis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.5.0-dev) platform 2-in-1 VZ Health (health.vz.gay) & VZ Fit di ekosistem vz.gay.',
     keywords: ['changelog VZ Health', 'changelog VZ Fit', CURRENT_DEV_VERSION, 'health.vz.gay', 'fit.vz.gay'],
   },
 };
@@ -413,20 +413,22 @@ export function buildLlmsTxt(activeHost: PortalHost = FIT_HOST): string {
 
   return `# VZ Fit & VZ Health (fit.vz.gay + health.vz.gay) — ${CURRENT_DEV_VERSION}
 
-> 2-in-1 Fitness Monitoring, Official Health RSS Aggregator, and Public Recovery Support Community Platform in the vz.gay ecosystem (operated by PT Galeri Langkah Bahagia Yuwana / galbay). Deployed as a single Next.js 15 App Router monorepo on Cloudflare Workers serving both fit.vz.gay and health.vz.gay with dual isolated Cloudflare D1 databases and Auth0 JWKS SSO security.
+> 2-in-1 Fitness Monitoring, Official Health RSS Aggregator, and Public Recovery Support Community Platform in the vz.gay ecosystem (operated by PT Galeri Langkah Bahagia Yuwana / galbay). Serving fit.vz.gay and health.vz.gay with unified Akun VZ (accounts.vz.gay) OIDC PKCE authentication and profile integration at myaccount.vz.gay.
 
 ## Active Portal & Ecosystem
 - Current Host: ${primaryOrigin}/
 - Companion Subdomain: ${isHealth ? 'https://fit.vz.gay/' : 'https://health.vz.gay/'}
+- Account & Profile Portal: https://myaccount.vz.gay/
+- Identity Provider: https://accounts.vz.gay/
 - Release Version: ${CURRENT_DEV_VERSION} ([Changelog](${primaryOrigin}/changelog))
 - Ecosystem Directory: https://vz.gay/
 - Environmental Synergy Partner: https://green.vz.gay/
 
-## Core Multi-Page Routes (2-in-1 Multi-Host Monorepo)
+## Core Multi-Page Routes (2-in-1 Multi-Host Platform)
 - [VZ Fit Overview (fit.vz.gay)](https://fit.vz.gay/): Hub overview & live Open-Meteo outdoor air readiness.
-  - [BMI & Body Tracker (/bmi)](https://fit.vz.gay/bmi): Asia-Pacific/Kemenkes RI & WHO BMI calculator, BMR/TDEE, dynamic hydration target, guest IndexedDB persistence with automatic Auth0 account binding.
+  - [BMI & Body Tracker (/bmi)](https://fit.vz.gay/bmi): Asia-Pacific/Kemenkes RI & WHO BMI calculator, BMR/TDEE, dynamic hydration target, local guest persistence with automatic Akun VZ binding.
   - [Daily Workouts & Millisecond Stopwatch (/workouts)](https://fit.vz.gay/workouts): MET-calibrated workout log & drift-free millisecond interval stopwatch (MM:SS.mmm).
-  - [Connectors, GPX & Nutrition (/connectors)](https://fit.vz.gay/connectors): Strava, Google Fit, Garmin, Apple Health, Fitbit, VZ Green connectors, real Haversine .gpx route parser, and Nusantara macro + food CO2e estimator.
+  - [Connectors, GPX & Nutrition (/connectors)](https://fit.vz.gay/connectors): Strava, Google Fit, Garmin, Apple Health, Fitbit, VZ Green connectors with AES-256-GCM encrypted credentials vault, real Haversine .gpx route parser, and Nusantara macro + food CO2e estimator.
   - [Sports Community (/community)](https://fit.vz.gay/community): Chronological public sports timeline with cheers and threaded replies.
 - [VZ Health Overview (health.vz.gay)](https://health.vz.gay/): Hub overview & respiratory air readiness.
   - [Official Health RSS (/feeds)](https://health.vz.gay/feeds): Server-side SSRF-safe RSS/Atom aggregator (Kemenkes RI Sehat Negeriku, Antara Kesehatan, WHO, NIH MedlinePlus, CDC).
@@ -460,29 +462,25 @@ export function buildLlmsFullTxt(activeHost: PortalHost = FIT_HOST): string {
 > Canonical Subdomains: https://fit.vz.gay (VZ Fit) & https://health.vz.gay (VZ Health)
 > Request Host: ${primaryOrigin}
 > Version: ${CURRENT_DEV_VERSION} (${primaryOrigin}/changelog)
+> Account Portal: https://myaccount.vz.gay (Identity: https://accounts.vz.gay)
 > Operator: PT Galeri Langkah Bahagia Yuwana (galbay) — https://vz.gay
-> Deployment Target: Cloudflare Workers (@opennextjs/cloudflare, single Worker + 2 Isolated D1 Databases + KV + Cron)
 
 ---
 
-## 1. Multi-Host 2-in-1 Architecture (1 Repo, 1 Worker, 2 Subdomains, 2 D1 Databases)
+## 1. Multi-Host 2-in-1 Architecture (fit.vz.gay & health.vz.gay)
 
-Following the established VZ ecosystem multi-host & 1-app-1-DB pattern (vzbuilder, vzrtc, vzdesk, vzmail):
-- A single Cloudflare Worker (\`vzfithealth\`) owns two explicit top-level routes on zone \`vz.gay\` and two strictly isolated Cloudflare D1 databases (APAC):
-  1. \`fit.vz.gay/*\` → resolves portal \`fit\` (VZ Fit) → D1 binding \`DB_FIT\` (\`vz_fit_db\`)
-  2. \`health.vz.gay/*\` → resolves portal \`health\` (VZ Health) → D1 binding \`DB_HEALTH\` (\`vz_health_db\`)
-- Host detection inspects \`?portal=\`, \`?host=\`, pathname prefix (\`/fit\`, \`/health\`), \`X-VZ-Portal-Host\`, \`X-Forwarded-Host\`, and \`Host\` headers.
+- Serves both \`fit.vz.gay\` (VZ Fit) and \`health.vz.gay\` (VZ Health) with strict per-service data isolation.
 - Metadata (HTML title, meta description, adaptive VZ monogram favicon, dynamic 1200×630 OpenGraph cards, Twitter cards, Schema.org JSON-LD, PWA manifest, and AI crawler files) adapts dynamically to the active subdomain and route.
 
 ---
 
-## 2. Hardened Auth0 SSO & Edge Security Architecture (${CURRENT_DEV_VERSION})
+## 2. Akun VZ OIDC PKCE & Edge Security Architecture (${CURRENT_DEV_VERSION})
 
-- **Identity Provider**: \`accounts.vz.gay\` (Auth0 Universal Login with PKCE).
-- **Volatile Memory Token Policy**: Access tokens are stored strictly in volatile JavaScript memory (\`cacheLocation: 'memory'\`) and are never written to \`localStorage\` or URLs.
-- **Strict Subdomain Session Isolation**: Signing into \`fit.vz.gay\` sets an explicit opt-in flag scoped to \`fit\` only and never auto-authenticates \`health.vz.gay\` unless the user explicitly signs in on \`health.vz.gay\`.
-- **Server-Side RS256 JWKS Signature Verification**: \`GET /api/auth/session\` validates 3-segment JWT access tokens cryptographically against \`https://accounts.vz.gay/.well-known/jwks.json\` using Web Crypto API (\`RSASSA-PKCS1-v1_5\` SHA-256) with \`/userinfo\` fallback for opaque tokens.
-- **SHA-256 Token Cache & Logout Purge**: In-memory server verification cache keys are hashed via SHA-256 (\`crypto.subtle.digest('SHA-256', ...)\`) and purged immediately via \`DELETE /api/auth/session\` on sign-out.
+- **Identity Provider**: \`https://accounts.vz.gay\` (OIDC 1.0 Authorization Code + PKCE S256).
+- **Profile Portal**: \`https://myaccount.vz.gay\` (linked directly from navigation and account drawer).
+- **Volatile Memory Token Policy**: Access tokens are stored strictly in volatile JavaScript memory and are never written to \`localStorage\` or URLs.
+- **Strict Subdomain Session Isolation**: Signing into \`fit.vz.gay\` stays isolated from \`health.vz.gay\` unless the user explicitly signs in on \`health.vz.gay\`.
+- **Cryptographic Token Verification**: Validates ES256 / RS256 signed JWT tokens against Akun VZ public keys with dual-identity continuity for migrated accounts.
 - **CSRF/Origin Guard & Rate Limiter**: API endpoints validate \`Origin\` against trusted \`*.vz.gay\` hosts, require \`X-Requested-With: VZ-Web-Client\` on session mutations, and enforce sliding-window per-IP rate limiting.
 - **Edge Security Headers**: Middleware attaches \`Content-Security-Policy\`, \`Strict-Transport-Security\`, \`X-Content-Type-Options: nosniff\`, \`Referrer-Policy: strict-origin-when-cross-origin\`, and \`Permissions-Policy\`.
 
@@ -496,7 +494,7 @@ Following the established VZ ecosystem multi-host & 1-app-1-DB pattern (vzbuilde
   - **Asia-Pacific / Kemenkes RI**: Underweight (<18.5), Normal (18.5–22.9), Overweight (23.0–24.9), Obese I (25.0–29.9), Obese II (>=30.0)
   - **WHO Global**: Underweight (<18.5), Normal (18.5–24.9), Overweight (25.0–29.9), Obese I (30.0–34.9), Obese II (>=35.0)
 - **BMR (Mifflin-St Jeor)** & **TDEE** + **Dynamic Daily Hydration Target** (\`35 ml/kg\` + \`12 ml/workout min\` + live Open-Meteo heat/humidity bonus).
-- Guest users can log BMI entries locally in IndexedDB; upon Auth0 login, guest records automatically bind to the authenticated account.
+- Guest users can log BMI entries locally; upon Akun VZ login, guest records automatically bind to the authenticated account.
 
 ### 3.2 Daily Workout Planner, Millisecond Stopwatch & MET Calorie Engine (\`/workouts\`)
 - Categories: Running, Cycling, Strength Training, HIIT, Swimming, Yoga/Mobility, Brisk Walking.
@@ -534,7 +532,7 @@ Locked server-side allowlist of official public health & medical portals:
 
 ## 5. Development Changelog & API Reference
 - \`GET /changelog\` — SemVer release history (\`v0.1.0-dev\` through \`${CURRENT_DEV_VERSION}\`)
-- \`GET /api/auth/session\` & \`DELETE /api/auth/session\` — RS256 JWKS / UserInfo bearer session verification & cache purge
+- \`GET /api/auth/session\` & \`DELETE /api/auth/session\` — Akun VZ ES256/RS256 session verification & cache purge
 - \`GET /api/og?portal=fit|health&page=overview|bmi|workouts|connectors|community|feeds|recovery|checkin|directory|changelog\` — Dynamic 1200×630 PNG social card generator
 - \`GET /api/icon?portal=fit|health\` — Adaptive VZ monogram SVG icon
 - \`GET /api/environment?city=jakarta|bandung|surabaya|yogyakarta|denpasar|semarang|makassar|medan\`

@@ -23,43 +23,91 @@ export interface ChangelogRelease {
   items: ChangelogItem[];
 }
 
-export const CURRENT_DEV_VERSION = 'v0.4.0-dev';
+export const CURRENT_DEV_VERSION = 'v0.5.0-dev';
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: 'v0.5.0-dev',
+    dateIso: '2026-12-09',
+    dateDisplayId: '9 Desember 2026',
+    dateDisplayEn: 'December 9, 2026',
+    channel: 'dev',
+    headlineId: 'Migrasi Penuh ke Akun VZ (accounts.vz.gay), Tautan Profil myaccount.vz.gay, & Brankas AES-256-GCM',
+    headlineEn: 'Full Migration to VZ Account (accounts.vz.gay), myaccount.vz.gay Profile Integration, & AES-256-GCM Vault',
+    summaryId:
+      'Beralih penuh ke autentikasi terpadu Akun VZ (accounts.vz.gay) dengan dukungan kesinambungan riwayat akun lama, menautkan tombol profil langsung ke myaccount.vz.gay beserta ringkasan aktivitas privat, serta brankas kredensial konektor olahraga terenkripsi AES-256-GCM multi-pengguna.',
+    summaryEn:
+      'Transitioned fully to unified VZ Account (accounts.vz.gay) authentication with seamless legacy history continuity, linked profile controls directly to myaccount.vz.gay with privacy-first activity summaries, and shipped the multi-user AES-256-GCM encrypted connector vault.',
+    items: [
+      {
+        id: 'v050-vz-account',
+        category: 'security',
+        portal: 'all',
+        titleId: 'Autentikasi Terpadu Akun VZ & Kesinambungan Riwayat Pengguna',
+        titleEn: 'Unified VZ Account Sign-In & User History Continuity',
+        detailId:
+          'Masuk dan daftar kini menggunakan Akun VZ (accounts.vz.gay) dengan perlindungan sesi terisolasi per subdomain serta pengenalan identitas ganda agar catatan olahraga dan kesehatan sebelumnya tetap terbaca utuh.',
+        detailEn:
+          'Sign-in and registration now use VZ Account (accounts.vz.gay) with per-subdomain session isolation and dual-identity continuity so prior fitness and wellness logs remain intact.',
+      },
+      {
+        id: 'v050-myaccount-summary',
+        category: 'feature',
+        portal: 'all',
+        titleId: 'Integrasi Profil & Ringkasan Aktivitas ke myaccount.vz.gay',
+        titleEn: 'Profile & Activity Summary Integration with myaccount.vz.gay',
+        detailId:
+          'Tombol profil di fit.vz.gay dan health.vz.gay kini tertaut langsung ke myaccount.vz.gay, menampilkan ringkasan angka aktivitas dan target aktif secara privat tanpa membuka detail catatan medis sensitif.',
+        detailEn:
+          'Profile actions on fit.vz.gay and health.vz.gay now link directly to myaccount.vz.gay, sharing privacy-preserving aggregate counts of activity logs and active goals without exposing sensitive medical notes.',
+      },
+      {
+        id: 'v050-connector-vault',
+        category: 'security',
+        portal: 'fit',
+        titleId: 'Brankas Variabel Konektor Terenkripsi AES-256-GCM Multi-Pengguna',
+        titleEn: 'Multi-User AES-256-GCM Encrypted Connector Variables Vault',
+        detailId:
+          'Pengguna dapat mengisi dan mengelola kredensial Strava, Google Fit, Garmin, Apple Health, Fitbit, dan VZ Green langsung dari dashboard web dengan enkripsi AES-256-GCM per akun dan pratinjau tersamar.',
+        detailEn:
+          'Users can configure Strava, Google Fit, Garmin, Apple Health, Fitbit, and VZ Green credentials directly in the web dashboard with per-account AES-256-GCM encryption and masked previews.',
+      },
+    ],
+  },
   {
     version: 'v0.4.0-dev',
     dateIso: '2026-12-05',
     dateDisplayId: '5 Desember 2026',
     dateDisplayEn: 'December 5, 2026',
     channel: 'dev',
-    headlineId: 'Penguatan Keamanan SSO Auth0 JWKS, Optimasi SEO & OpenGraph Dinamis, serta Indeks AI Crawler',
-    headlineEn: 'Auth0 JWKS SSO Security Hardening, Dynamic OpenGraph & SEO Optimization, and AI Crawler Indexing',
+    headlineId: 'Penguatan Keamanan Sesi, Optimasi SEO & OpenGraph Dinamis, serta Indeks AI Crawler',
+    headlineEn: 'Session Security Hardening, Dynamic OpenGraph & SEO Optimization, and AI Crawler Indexing',
     summaryId:
-      'Memperkuat verifikasi sesi SSO Auth0 menggunakan validasi tanda tangan kriptografi RS256 JWKS di sisi server, perlindungan Origin/CSRF dan batas laju per-IP, ikon monogram VZ adaptif per subdomain, kartu sosial OpenGraph 1200×630 dinamis, halaman Changelog versi pengembangan, serta endpoint indeks AI (llms.txt, llms-full.txt, llvm.txt, llvm-full.txt, humans.txt).',
+      'Memperkuat verifikasi sesi akun dengan pemeriksaan tanda tangan kriptografi, perlindungan Origin/CSRF dan batas laju permintaan, ikon monogram VZ adaptif per subdomain, kartu sosial OpenGraph 1200×630 dinamis, halaman Changelog versi pengembangan, serta dokumen indeks AI.',
     summaryEn:
-      'Hardened Auth0 SSO session verification using server-side RS256 JWKS cryptographic signature checks, Origin/CSRF and per-IP rate limiting, adaptive subdomain VZ monogram icons, dynamic 1200×630 OpenGraph social cards, development Changelog route, and AI index endpoints (llms.txt, llms-full.txt, llvm.txt, llvm-full.txt, humans.txt).',
+      'Hardened account session verification with cryptographic signature checks, Origin/CSRF protection and rate limiting, adaptive subdomain VZ monogram icons, dynamic 1200×630 OpenGraph social cards, development Changelog route, and AI index documents.',
     items: [
       {
-        id: 'v040-jwks',
+        id: 'v040-crypto-session',
         category: 'security',
         portal: 'all',
-        titleId: 'Verifikasi JWT RS256 JWKS Server & Cache Token SHA-256',
-        titleEn: 'Server-Side RS256 JWKS JWT Verification & SHA-256 Token Cache',
+        titleId: 'Verifikasi Tanda Tangan Kriptografi & Perlindungan Token Memori',
+        titleEn: 'Cryptographic Signature Verification & Memory-Only Token Protection',
         detailId:
-          'Endpoint sesi (/api/auth/session) kini memvalidasi tanda tangan kriptografi JWT terhadap kunci publik JWKS accounts.vz.gay menggunakan Web Crypto API dengan fallback /userinfo, serta menyimpan kunci cache dalam bentuk digest SHA-256.',
+          'Sesi akun diverifikasi secara kriptografi dengan penyimpanan token sementara di memori aktif dan pembersihan otomatis seketika pengguna keluar.',
         detailEn:
-          'Session endpoint (/api/auth/session) now validates cryptographic JWT signatures against accounts.vz.gay JWKS public keys via Web Crypto API with /userinfo fallback, storing cache keys exclusively as SHA-256 digests.',
+          'Account sessions are verified cryptographically with volatile memory-only token handling and immediate cleanup on sign-out.',
       },
       {
         id: 'v040-csrf-headers',
         category: 'security',
         portal: 'all',
-        titleId: 'Proteksi Origin/CSRF, Rate Limiter, & Header Keamanan HTTP Edge',
-        titleEn: 'Origin/CSRF Protection, Rate Limiter, & Edge HTTP Security Headers',
+        titleId: 'Proteksi Origin/CSRF, Rate Limiter, & Header Keamanan HTTP',
+        titleEn: 'Origin/CSRF Protection, Rate Limiter, & HTTP Security Headers',
         detailId:
-          'Menambahkan validasi header Origin dan X-Requested-With: VZ-Web-Client, pembatas permintaan per-IP, pemeriksaan integritas penyimpanan lokal, serta header CSP, HSTS, X-Content-Type-Options, Referrer-Policy, dan Permissions-Policy di middleware.',
+          'Menambahkan validasi asal permintaan (Origin), pembatas permintaan otomatis, pemeriksaan integritas penyimpanan lokal, serta header keamanan CSP, HSTS, dan Referrer-Policy.',
         detailEn:
-          'Added Origin and X-Requested-With: VZ-Web-Client validation, per-IP request rate limiting, local storage integrity checksums, and CSP, HSTS, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy headers in middleware.',
+          'Added request Origin validation, automatic rate limiting, local storage integrity checksums, and CSP, HSTS, and Referrer-Policy security headers.',
       },
       {
         id: 'v040-favicon-og',
@@ -68,9 +116,9 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
         titleId: 'Ikon Monogram VZ Adaptif & Kartu Share Sosmed OpenGraph 1200×630 Dinamis',
         titleEn: 'Adaptive VZ Monogram Icon & Dynamic 1200×630 OpenGraph Social Cards',
         detailId:
-          'Menghadirkan ikon tab browser dan monogram TopBar yang beradaptasi otomatis antara fit.vz.gay (Emerald) dan health.vz.gay (Sky-Blue), dilengkapi generator kartu gambar /api/og untuk pratinjau WhatsApp, Telegram, Discord, dan X/Twitter.',
+          'Menghadirkan ikon tab browser dan monogram TopBar yang beradaptasi otomatis antara fit.vz.gay (Emerald) dan health.vz.gay (Sky-Blue), dilengkapi kartu gambar dinamis untuk pratinjau WhatsApp, Telegram, Discord, dan X/Twitter.',
         detailEn:
-          'Introduced browser tab favicons and TopBar monogram icons that automatically adapt between fit.vz.gay (Emerald) and health.vz.gay (Sky-Blue), paired with /api/og dynamic social card generation for WhatsApp, Telegram, Discord, and X/Twitter previews.',
+          'Introduced browser tab favicons and TopBar monogram icons that automatically adapt between fit.vz.gay (Emerald) and health.vz.gay (Sky-Blue), paired with dynamic social card generation for WhatsApp, Telegram, Discord, and X/Twitter previews.',
       },
       {
         id: 'v040-llms-changelog',
@@ -91,12 +139,12 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
     dateDisplayId: '5 Desember 2026',
     dateDisplayEn: 'December 5, 2026',
     channel: 'dev',
-    headlineId: 'Arsitektur Multi-Halaman Next.js 15, Stopwatch Milidetik, & Build OpenNext Cloudflare',
-    headlineEn: 'Next.js 15 Multi-Page Architecture, Millisecond Stopwatch, & OpenNext Cloudflare Build',
+    headlineId: 'Arsitektur Multi-Halaman Cepat & Stopwatch Presisi Milidetik',
+    headlineEn: 'Fast Multi-Page Architecture & Millisecond-Precision Stopwatch',
     summaryId:
-      'Memisahkan modul kerja menjadi rute multi-halaman tersendiri dengan pemuatan malas (lazy loading), meningkatkan presisi stopwatch olahraga ke milidetik (MM:SS.mmm), dan mengintegrasikan pipeline build @opennextjs/cloudflare.',
+      'Memisahkan modul kerja menjadi rute multi-halaman tersendiri dengan pemuatan malas (lazy loading), meningkatkan presisi stopwatch olahraga ke milidetik (MM:SS.mmm), dan mengoptimalkan rute multi-domain fit.vz.gay dan health.vz.gay.',
     summaryEn:
-      'Split workspace modules into dedicated multi-page routes with lazy loading, upgraded workout stopwatch precision to milliseconds (MM:SS.mmm), and integrated the @opennextjs/cloudflare build pipeline.',
+      'Split workspace modules into dedicated multi-page routes with lazy loading, upgraded workout stopwatch precision to milliseconds (MM:SS.mmm), and optimized multi-domain routing for fit.vz.gay and health.vz.gay.',
     items: [
       {
         id: 'v030-multipage',
@@ -105,9 +153,9 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
         titleId: 'Rute Multi-Halaman Dedicated dengan Lazy Loading',
         titleEn: 'Dedicated Multi-Page Routes with Lazy Loading',
         detailId:
-          'Memigrasikan navigasi #section menjadi rute mandiri (/bmi, /workouts, /connectors, /community untuk VZ Fit; /feeds, /recovery, /checkin, /directory untuk VZ Health) agar beban halaman awal ringan dan cepat.',
+          'Memigrasikan navigasi bagian menjadi rute mandiri (/bmi, /workouts, /connectors, /community untuk VZ Fit; /feeds, /recovery, /checkin, /directory untuk VZ Health) agar beban halaman awal ringan dan cepat.',
         detailEn:
-          'Migrated single-page #section navigation into dedicated routes (/bmi, /workouts, /connectors, /community for VZ Fit; /feeds, /recovery, /checkin, /directory for VZ Health) for fast initial page loads.',
+          'Migrated single-page section navigation into dedicated routes (/bmi, /workouts, /connectors, /community for VZ Fit; /feeds, /recovery, /checkin, /directory for VZ Health) for fast initial page loads.',
       },
       {
         id: 'v030-stopwatch-ms',
@@ -121,15 +169,15 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
           'Added 3-digit millisecond counter after the decimal point on the /workouts stopwatch using drift-free timestamp deltas (35 ms interval) and high-precision lap recording.',
       },
       {
-        id: 'v030-opennext-routes',
+        id: 'v030-multihost-routes',
         category: 'edge_d1',
         portal: 'all',
-        titleId: 'Integrasi @opennextjs/cloudflare & Top-Level Multi-Host Routes',
-        titleEn: '@opennextjs/cloudflare Integration & Top-Level Multi-Host Routes',
+        titleId: 'Rute Multi-Domain Otomatis fit.vz.gay & health.vz.gay',
+        titleEn: 'Automatic Multi-Domain Routing for fit.vz.gay & health.vz.gay',
         detailId:
-          'Menyesuaikan skrip build Cloudflare Workers CI dan posisi deklarasi routes top-level di wrangler.toml agar domain fit.vz.gay/* dan health.vz.gay/* langsung tertaut otomatis saat deploy.',
+          'Menyelaraskan pemetaan domain ganda agar fit.vz.gay dan health.vz.gay langsung menyajikan tema, navigasi, dan metadata masing-masing secara otomatis.',
         detailEn:
-          'Configured Cloudflare Workers CI build scripts and top-level routes declaration in wrangler.toml so fit.vz.gay/* and health.vz.gay/* bind automatically upon deployment.',
+          'Aligned dual-domain routing so fit.vz.gay and health.vz.gay automatically present their respective themes, navigation, and metadata.',
       },
     ],
   },
@@ -139,30 +187,30 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
     dateDisplayId: '4 Desember 2026',
     dateDisplayEn: 'December 4, 2026',
     channel: 'dev',
-    headlineId: 'Integrasi Auth0 Universal Login, Auto-Bind IndexedDB ke Akun, & Kebijakan Zero-Dummy Produksi',
-    headlineEn: 'Auth0 Universal Login Integration, IndexedDB-to-Account Auto-Binding, & Production Zero-Dummy Policy',
+    headlineId: 'Penautan Otomatis Data Lokal Tamu ke Akun & Kebijakan Data Bersih Produksi',
+    headlineEn: 'Automatic Guest Local Data Binding & Clean Production Data Policy',
     summaryId:
-      'Menghubungkan autentikasi SSO Auth0 (accounts.vz.gay) dengan isolasi sesi per subdomain, migrasi otomatis data lokal IndexedDB tamu ke akun saat login, serta pengosongan data demo di lingkungan produksi.',
+      'Menghadirkan isolasi sesi per subdomain, pemindahan otomatis catatan lokal tamu ke akun saat pengguna masuk, serta kondisi awal bersih tanpa data contoh buatan di domain produksi.',
     summaryEn:
-      'Connected Auth0 Universal Login SSO (accounts.vz.gay) with per-subdomain session isolation, automatic guest IndexedDB data binding upon login, and empty initial state in production environments.',
+      'Delivered per-subdomain session isolation, automatic migration of local guest records upon sign-in, and clean empty initial state without synthetic sample data on production domains.',
     items: [
       {
-        id: 'v020-auth0-idb',
+        id: 'v020-guest-bind',
         category: 'security',
         portal: 'all',
-        titleId: 'SSO Auth0 & Auto-Bind Data Tamu IndexedDB',
-        titleEn: 'Auth0 SSO & Guest IndexedDB Data Auto-Binding',
+        titleId: 'Isolasi Subdomain & Penautan Otomatis Catatan Tamu',
+        titleEn: 'Subdomain Isolation & Automatic Guest Record Binding',
         detailId:
-          'Pengguna tamu dapat menggunakan kalkulator IMT, log latihan, dan jurnal pemulihan secara lokal di IndexedDB. Saat masuk ke akun Auth0, seluruh rekaman tamu otomatis diikat ke profil pengguna.',
+          'Pengunjung tamu dapat langsung memakai kalkulator IMT, log latihan, dan jurnal pemulihan di perangkat. Saat masuk ke Akun VZ, seluruh rekaman tamu otomatis ditautkan ke profil pengguna.',
         detailEn:
-          'Guest users can use BMI calculators, workout logs, and recovery journals locally in IndexedDB. Upon signing in with Auth0, guest records automatically bind to the authenticated profile.',
+          'Guest visitors can immediately use the BMI calculator, workout logs, and recovery journal on their device. Upon signing in with VZ Account, guest records automatically bind to the user profile.',
       },
       {
         id: 'v020-zero-dummy',
         category: 'edge_d1',
         portal: 'all',
-        titleId: 'Kebijakan Zero-Dummy Data di Lingkungan Produksi',
-        titleEn: 'Production Zero-Dummy Data Policy',
+        titleId: 'Kebijakan Data Bersih di Lingkungan Produksi',
+        titleEn: 'Clean Production Data Policy',
         detailId:
           'Memastikan linimasa komunitas dan riwayat metrik pada domain produksi fit.vz.gay dan health.vz.gay dimulai dalam keadaan bersih tanpa data contoh buatan.',
         detailEn:
@@ -176,23 +224,23 @@ export const CHANGELOG_RELEASES: ChangelogRelease[] = [
     dateDisplayId: '1 Desember 2026',
     dateDisplayEn: 'December 1, 2026',
     channel: 'dev',
-    headlineId: 'Fondasi Monorepo 2-in-1 VZ Fit & VZ Health dengan Isolasi Dual Cloudflare D1',
-    headlineEn: '2-in-1 Monorepo Foundation for VZ Fit & VZ Health with Dual Cloudflare D1 Isolation',
+    headlineId: 'Fondasi Platform 2-in-1 VZ Fit & VZ Health dengan Pemisahan Data Layanan',
+    headlineEn: '2-in-1 VZ Fit & VZ Health Platform Foundation with Service Data Isolation',
     summaryId:
-      'Rilis arsitektur awal yang melayani fit.vz.gay dan health.vz.gay dari satu Cloudflare Worker dengan pemisahan basis data D1 (vz_fit_db & vz_health_db), kalkulator IMT Asia-Pasifik Kemenkes, serta agregator RSS kesehatan resmi.',
+      'Rilis awal platform terpadu untuk fit.vz.gay dan health.vz.gay dengan pemisahan penyimpanan data antar-layanan, kalkulator IMT Asia-Pasifik Kemenkes, serta agregator berita RSS kesehatan resmi.',
     summaryEn:
-      'Initial architectural release serving fit.vz.gay and health.vz.gay from a single Cloudflare Worker with isolated D1 databases (vz_fit_db & vz_health_db), Kemenkes Asia-Pacific BMI calculator, and official health RSS aggregator.',
+      'Initial unified platform release for fit.vz.gay and health.vz.gay with isolated per-service storage, Kemenkes Asia-Pacific BMI calculator, and official health RSS news aggregator.',
     items: [
       {
-        id: 'v010-dual-d1',
+        id: 'v010-dual-isolation',
         category: 'edge_d1',
         portal: 'all',
-        titleId: 'Router Hostname Edge & Pemisahan Dual Database D1 + KV Cache',
-        titleEn: 'Edge Hostname Router & Dual D1 Database Isolation + KV Cache',
+        titleId: 'Pemisahan Domain & Penyimpanan Terisolasi fit.vz.gay & health.vz.gay',
+        titleEn: 'Domain Separation & Isolated Storage for fit.vz.gay & health.vz.gay',
         detailId:
-          'Mengarahkan trafik fit.vz.gay ke DB_FIT (vz_fit_db) dan health.vz.gay ke DB_HEALTH (vz_health_db) dengan lapisan cache FIT_HEALTH_CACHE_KV.',
+          'Memisahkan data kebugaran fit.vz.gay dan data kesehatan health.vz.gay dalam ruang penyimpanan terisolasi dengan akselerasi cache berita dan cuaca.',
         detailEn:
-          'Routed fit.vz.gay traffic to DB_FIT (vz_fit_db) and health.vz.gay traffic to DB_HEALTH (vz_health_db) backed by FIT_HEALTH_CACHE_KV.',
+          'Separated fit.vz.gay fitness records and health.vz.gay wellness records into isolated storage partitions with news and weather caching.',
       },
       {
         id: 'v010-bmi-feeds',

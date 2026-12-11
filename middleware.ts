@@ -7,8 +7,8 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://accounts.vz.gay https://*.auth0.com https://api.open-meteo.com https://air-quality-api.open-meteo.com",
-  "frame-src 'self' https://accounts.vz.gay https://*.auth0.com",
+  "connect-src 'self' https://accounts.vz.gay https://myaccount.vz.gay https://api.open-meteo.com https://air-quality-api.open-meteo.com",
+  "frame-src 'self' https://accounts.vz.gay",
   "base-uri 'self'",
   "form-action 'self' https://accounts.vz.gay",
 ].join('; ');

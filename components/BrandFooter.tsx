@@ -114,6 +114,16 @@ export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFoo
             </li>
             <li>
               <a
+                href="https://myaccount.vz.gay"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-slate-900 dark:hover:text-white hover:underline"
+              >
+                myaccount.vz.gay
+              </a>
+            </li>
+            <li>
+              <a
                 href="https://green.vz.gay"
                 target="_blank"
                 rel="noopener noreferrer"

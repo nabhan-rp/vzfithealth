@@ -267,8 +267,8 @@ export function WellnessCheckinPanel({
                 <LogIn className="w-4 h-4" />
                 <span>
                   {lang === 'id'
-                    ? 'Masuk (Auth0) untuk Simpan Check-in'
-                    : 'Sign In (Auth0) to Save Check-in'}
+                    ? 'Masuk Akun VZ untuk Simpan Check-in'
+                    : 'Sign In with VZ Account to Save Check-in'}
                 </span>
               </button>
             )}

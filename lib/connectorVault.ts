@@ -642,28 +642,35 @@ export async function updateConnectorSyncStatus(params: {
 }
 
 /**
- * Returns the masked vault summary for all 6 connectors for a specific logged-in user (`actorKey`).
+ * Returns the masked vault summary for all 6 connectors for a specific logged-in user (`actorKey`),
+ * also merging legacy Auth0 / email dual-identity rows when `actorKeyCandidates` is provided.
  * NEVER returns decrypted plaintext secrets.
  */
 export async function listUserConnectorVaultSummary(
   actorKey: string,
-  env?: FitHealthD1Env | null
+  env?: FitHealthD1Env | null,
+  actorKeyCandidates?: string[]
 ): Promise<ConnectorVaultSummary[]> {
   const db = await getFitD1OrNull(env);
+  const effectiveKeys = Array.from(
+    new Set([actorKey, ...(actorKeyCandidates ?? [])].filter((k) => k && k.trim().length > 0))
+  ).slice(0, 16);
 
   const secretRows: EncryptedSecretRecord[] = [];
   const statusByProvider = new Map<ConnectorId, ConnectorStatusRow>();
 
   if (db) {
+    const placeholders = effectiveKeys.map(() => '?').join(', ');
     const rawSecrets = await db
       .prepare(
-        `SELECT provider_id, var_key, ciphertext_b64, iv_b64, masked_preview, updated_at
+        `SELECT actor_key, provider_id, var_key, ciphertext_b64, iv_b64, masked_preview, updated_at
          FROM user_connector_secrets
-         WHERE actor_key = ?
-         ORDER BY var_key ASC`
+         WHERE actor_key IN (${placeholders})
+         ORDER BY updated_at DESC, var_key ASC`
       )
-      .bind(actorKey)
+      .bind(...effectiveKeys)
       .all<{
+        actor_key: string;
         provider_id: string;
         var_key: string;
         ciphertext_b64: string;
@@ -672,10 +679,14 @@ export async function listUserConnectorVaultSummary(
         updated_at: string;
       }>();
 
+    const seenSecretKey = new Set<string>();
     for (const r of rawSecrets.results ?? []) {
       if (isValidConnectorId(r.provider_id)) {
+        const dedupeKey = `${r.provider_id}::${r.var_key}`;
+        if (seenSecretKey.has(dedupeKey)) continue;
+        seenSecretKey.add(dedupeKey);
         secretRows.push({
-          actorKey,
+          actorKey: r.actor_key || actorKey,
           providerId: r.provider_id,
           varKey: r.var_key,
           ciphertextB64: r.ciphertext_b64,
@@ -688,12 +699,14 @@ export async function listUserConnectorVaultSummary(
 
     const rawStatuses = await db
       .prepare(
-        `SELECT provider_id, connected, last_synced_at, synced_activities_count, last_sync_status, last_sync_message
+        `SELECT actor_key, provider_id, connected, last_synced_at, synced_activities_count, last_sync_status, last_sync_message
          FROM fitness_connectors
-         WHERE actor_key = ?`
+         WHERE actor_key IN (${placeholders})
+         ORDER BY last_synced_at DESC`
       )
-      .bind(actorKey)
+      .bind(...effectiveKeys)
       .all<{
+        actor_key: string;
         provider_id: string;
         connected: number;
         last_synced_at: string | null;
@@ -703,9 +716,9 @@ export async function listUserConnectorVaultSummary(
       }>();
 
     for (const s of rawStatuses.results ?? []) {
-      if (isValidConnectorId(s.provider_id)) {
+      if (isValidConnectorId(s.provider_id) && !statusByProvider.has(s.provider_id)) {
         statusByProvider.set(s.provider_id, {
-          actorKey,
+          actorKey: s.actor_key || actorKey,
           providerId: s.provider_id,
           connected: Boolean(s.connected),
           lastSyncedAt: s.last_synced_at,
@@ -716,13 +729,19 @@ export async function listUserConnectorVaultSummary(
       }
     }
   } else {
+    const keySet = new Set(effectiveKeys);
+    const seenSecretKey = new Set<string>();
     for (const record of fallbackSecretStore.values()) {
-      if (record.actorKey === actorKey) {
-        secretRows.push(record);
+      if (keySet.has(record.actorKey)) {
+        const dedupeKey = `${record.providerId}::${record.varKey}`;
+        if (!seenSecretKey.has(dedupeKey)) {
+          seenSecretKey.add(dedupeKey);
+          secretRows.push(record);
+        }
       }
     }
     for (const st of fallbackStatusStore.values()) {
-      if (st.actorKey === actorKey) {
+      if (keySet.has(st.actorKey) && !statusByProvider.has(st.providerId)) {
         statusByProvider.set(st.providerId, st);
       }
     }
@@ -757,25 +776,34 @@ export async function listUserConnectorVaultSummary(
 
 /**
  * Worker-internal helper: reads and decrypts all variables for `(actorKey, providerId)`
- * strictly inside the server/Worker runtime.
+ * strictly inside the server/Worker runtime, supporting dual-identity legacy keys.
  */
 export async function readDecryptedConnectorVarsForWorker(params: {
   actorKey: string;
+  actorKeyCandidates?: string[];
   providerId: ConnectorId;
   env?: FitHealthD1Env | null;
 }): Promise<Record<string, string>> {
   const db = await getFitD1OrNull(params.env);
+  const effectiveKeys = Array.from(
+    new Set(
+      [params.actorKey, ...(params.actorKeyCandidates ?? [])].filter((k) => k && k.trim().length > 0)
+    )
+  ).slice(0, 16);
   const encryptedRows: EncryptedSecretRecord[] = [];
 
   if (db) {
+    const placeholders = effectiveKeys.map(() => '?').join(', ');
     const queryRes = await db
       .prepare(
-        `SELECT var_key, ciphertext_b64, iv_b64, masked_preview, updated_at
+        `SELECT actor_key, var_key, ciphertext_b64, iv_b64, masked_preview, updated_at
          FROM user_connector_secrets
-         WHERE actor_key = ? AND provider_id = ?`
+         WHERE actor_key IN (${placeholders}) AND provider_id = ?
+         ORDER BY updated_at DESC`
       )
-      .bind(params.actorKey, params.providerId)
+      .bind(...effectiveKeys, params.providerId)
       .all<{
+        actor_key: string;
         var_key: string;
         ciphertext_b64: string;
         iv_b64: string;
@@ -783,9 +811,12 @@ export async function readDecryptedConnectorVarsForWorker(params: {
         updated_at: string;
       }>();
 
+    const seenVar = new Set<string>();
     for (const row of queryRes.results ?? []) {
+      if (seenVar.has(row.var_key)) continue;
+      seenVar.add(row.var_key);
       encryptedRows.push({
-        actorKey: params.actorKey,
+        actorKey: row.actor_key || params.actorKey,
         providerId: params.providerId,
         varKey: row.var_key,
         ciphertextB64: row.ciphertext_b64,
@@ -795,9 +826,14 @@ export async function readDecryptedConnectorVarsForWorker(params: {
       });
     }
   } else {
+    const keySet = new Set(effectiveKeys);
+    const seenVar = new Set<string>();
     for (const record of fallbackSecretStore.values()) {
-      if (record.actorKey === params.actorKey && record.providerId === params.providerId) {
-        encryptedRows.push(record);
+      if (keySet.has(record.actorKey) && record.providerId === params.providerId) {
+        if (!seenVar.has(record.varKey)) {
+          seenVar.add(record.varKey);
+          encryptedRows.push(record);
+        }
       }
     }
   }
@@ -805,7 +841,7 @@ export async function readDecryptedConnectorVarsForWorker(params: {
   const decryptedMap: Record<string, string> = {};
   for (const row of encryptedRows) {
     const plain = await decryptUserConnectorVar({
-      actorKey: params.actorKey,
+      actorKey: row.actorKey,
       providerId: params.providerId,
       varKey: row.varKey,
       ciphertextB64: row.ciphertextB64,
@@ -958,6 +994,7 @@ function mapSportCategory(rawSport: string): WorkoutCategory {
 
 export async function executeRealWorkerConnectorSync(params: {
   actorKey: string;
+  actorKeyCandidates?: string[];
   providerId: ConnectorId;
   userWeightKg?: number;
   xmlOrGpxPayload?: string;
@@ -966,6 +1003,7 @@ export async function executeRealWorkerConnectorSync(params: {
   const weightKg = params.userWeightKg ?? 67.2;
   const vars = await readDecryptedConnectorVarsForWorker({
     actorKey: params.actorKey,
+    actorKeyCandidates: params.actorKeyCandidates,
     providerId: params.providerId,
     env: params.env,
   });

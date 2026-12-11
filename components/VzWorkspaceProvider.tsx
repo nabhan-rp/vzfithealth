@@ -311,14 +311,26 @@ function VzWorkspaceInner({
         }
 
         try {
-          const raw = window.localStorage.getItem(getAccountStateStorageKey(authOwnerKey));
-          if (raw) {
-            const parsed = JSON.parse(raw) as AccountWorkspaceState & {
+          const candidateKeys = Array.from(
+            new Set([authOwnerKey, ...(authUser?.actorKeyCandidates ?? [])])
+          );
+          let matchedRaw: string | null = null;
+          let matchedKey = authOwnerKey;
+          for (const key of candidateKeys) {
+            const candidateRaw = window.localStorage.getItem(getAccountStateStorageKey(key));
+            if (candidateRaw) {
+              matchedRaw = candidateRaw;
+              matchedKey = key;
+              break;
+            }
+          }
+          if (matchedRaw) {
+            const parsed = JSON.parse(matchedRaw) as AccountWorkspaceState & {
               _checksum?: string;
             };
             const { _checksum, ...stateOnly } = parsed;
             const expectedChecksum = computeAccountStorageChecksum(
-              authOwnerKey,
+              matchedKey,
               JSON.stringify(stateOnly)
             );
             // Accept either integrity-verified envelope or legacy pre-v0.4.0 envelope
@@ -618,8 +630,8 @@ function VzWorkspaceInner({
         setAccountModalOpen(true);
         return {
           ok: false,
-          messageId: 'Silakan masuk ke akun Auth0 terlebih dahulu.',
-          messageEn: 'Please sign in with your Auth0 account first.',
+          messageId: 'Silakan masuk dengan Akun VZ terlebih dahulu.',
+          messageEn: 'Please sign in with your VZ Account first.',
           syncedCount: 0,
           decryptedVarsUsed: [],
         };

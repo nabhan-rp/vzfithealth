@@ -3,9 +3,9 @@ import {
   checkApiRateLimit,
   deriveSsoOwnerKey,
   validateApiRequestSecurity,
-  verifyAuth0BearerToken,
+  verifyVzBearerToken,
   VZ_CLIENT_HEADER_NAME,
-} from '@/lib/auth0Config';
+} from '@/lib/vzAccountsAuth';
 import {
   deleteEncryptedConnectorVar,
   isValidConnectorId,
@@ -38,16 +38,20 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const verified = await verifyAuth0BearerToken(req.headers.get('authorization'));
+  const verified = await verifyVzBearerToken(req.headers.get('authorization'));
   if (!verified) {
     return NextResponse.json(
-      { error: 'Authentication required. Please sign in with Auth0.' },
+      { error: 'Autentikasi diperlukan. Silakan masuk dengan Akun VZ.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
   const actorKey = deriveSsoOwnerKey(verified.sub, 'fit');
-  const connectors = await listUserConnectorVaultSummary(actorKey);
+  const connectors = await listUserConnectorVaultSummary(
+    actorKey,
+    undefined,
+    verified.actorKeyCandidatesFit
+  );
 
   return NextResponse.json(
     {
@@ -87,10 +91,10 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const verified = await verifyAuth0BearerToken(req.headers.get('authorization'));
+  const verified = await verifyVzBearerToken(req.headers.get('authorization'));
   if (!verified) {
     return NextResponse.json(
-      { error: 'Unauthorized. Please sign in with your vz.gay account.' },
+      { error: 'Unauthorized. Please sign in with your Akun VZ.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -140,7 +144,11 @@ export async function POST(req: NextRequest) {
     vars: sanitizedVars,
   });
 
-  const connectors = await listUserConnectorVaultSummary(actorKey);
+  const connectors = await listUserConnectorVaultSummary(
+    actorKey,
+    undefined,
+    verified.actorKeyCandidatesFit
+  );
 
   return NextResponse.json(
     {
@@ -184,7 +192,7 @@ export async function DELETE(req: NextRequest) {
     );
   }
 
-  const verified = await verifyAuth0BearerToken(req.headers.get('authorization'));
+  const verified = await verifyVzBearerToken(req.headers.get('authorization'));
   if (!verified) {
     return NextResponse.json(
       { error: 'Unauthorized' },
@@ -222,7 +230,11 @@ export async function DELETE(req: NextRequest) {
     varKey: varKeyRaw,
   });
 
-  const connectors = await listUserConnectorVaultSummary(actorKey);
+  const connectors = await listUserConnectorVaultSummary(
+    actorKey,
+    undefined,
+    verified.actorKeyCandidatesFit
+  );
 
   return NextResponse.json(
     {

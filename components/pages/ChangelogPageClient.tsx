@@ -43,9 +43,9 @@ export function ChangelogPageClient() {
   }> = [
     { key: 'all', labelId: 'Semua Perubahan', labelEn: 'All Changes' },
     { key: 'feature', labelId: 'Fitur & UI', labelEn: 'Features & UI' },
-    { key: 'security', labelId: 'Keamanan SSO & JWKS', labelEn: 'SSO & JWKS Security' },
+    { key: 'security', labelId: 'Keamanan Akun VZ', labelEn: 'VZ Account Security' },
     { key: 'seo_ai', labelId: 'SEO, OG & AI Crawler', labelEn: 'SEO, OG & AI Crawler' },
-    { key: 'edge_d1', labelId: 'Cloudflare Edge & D1', labelEn: 'Cloudflare Edge & D1' },
+    { key: 'edge_d1', labelId: 'Arsitektur & Kinerja', labelEn: 'Architecture & Performance' },
   ];
 
   const getCategoryMeta = (cat: ChangelogCategory) => {
@@ -53,8 +53,8 @@ export function ChangelogPageClient() {
       case 'security':
         return {
           icon: ShieldCheck,
-          labelId: 'KEAMANAN SSO',
-          labelEn: 'SSO SECURITY',
+          labelId: 'KEAMANAN AKUN',
+          labelEn: 'ACCOUNT SECURITY',
           colorClass:
             'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70',
         };
@@ -69,8 +69,8 @@ export function ChangelogPageClient() {
       case 'edge_d1':
         return {
           icon: Cpu,
-          labelId: 'EDGE & DUAL D1',
-          labelEn: 'EDGE & DUAL D1',
+          labelId: 'PLATFORM & KINERJA',
+          labelEn: 'PLATFORM & PERFORMANCE',
           colorClass:
             'text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/50 border-purple-200 dark:border-purple-800/70',
         };
@@ -114,8 +114,8 @@ export function ChangelogPageClient() {
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
             {lang === 'id'
-              ? 'Dokumentasi kronologis pembaruan arsitektur monorepo 2-in-1 VZ Fit (fit.vz.gay) dan VZ Health (health.vz.gay), penguatan keamanan SSO Auth0 JWKS, optimasi OpenGraph & SEO, serta indeks crawler AI.'
-              : 'Chronological release log covering the 2-in-1 monorepo architecture for VZ Fit (fit.vz.gay) and VZ Health (health.vz.gay), Auth0 JWKS SSO security hardening, dynamic OpenGraph & SEO optimization, and AI crawler indexing.'}
+              ? 'Dokumentasi kronologis pembaruan platform 2-in-1 VZ Fit (fit.vz.gay) dan VZ Health (health.vz.gay), integrasi Akun VZ, perlindungan enkripsi AES-256-GCM, serta optimasi OpenGraph & SEO.'
+              : 'Chronological release log covering the 2-in-1 VZ Fit (fit.vz.gay) and VZ Health (health.vz.gay) platform, VZ Account integration, AES-256-GCM encryption protection, and OpenGraph & SEO optimization.'}
           </p>
         </div>
 
@@ -152,7 +152,7 @@ export function ChangelogPageClient() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
-                lang === 'id' ? 'Cari versi, JWKS, OpenGraph, D1...' : 'Search version, JWKS, OG, D1...'
+                lang === 'id' ? 'Cari versi, Akun VZ, OpenGraph...' : 'Search version, VZ Account, OG...'
               }
               aria-label={lang === 'id' ? 'Cari catatan rilis' : 'Search release notes'}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"

@@ -111,10 +111,16 @@ test('computeAccountStorageChecksum detects tampered client storage payloads', (
   assert.notEqual(sumA, sumTampered);
 });
 
-test('CHANGELOG_RELEASES covers v0.1.0-dev through v0.4.0-dev and supports category + query filtering', () => {
-  assert.equal(CURRENT_DEV_VERSION, 'v0.4.0-dev');
+test('CHANGELOG_RELEASES covers v0.1.0-dev through v0.5.0-dev and supports category + query filtering', () => {
+  assert.equal(CURRENT_DEV_VERSION, 'v0.5.0-dev');
   const versions = CHANGELOG_RELEASES.map((r) => r.version);
-  assert.deepEqual(versions, ['v0.4.0-dev', 'v0.3.0-dev', 'v0.2.0-dev', 'v0.1.0-dev']);
+  assert.deepEqual(versions, [
+    'v0.5.0-dev',
+    'v0.4.0-dev',
+    'v0.3.0-dev',
+    'v0.2.0-dev',
+    'v0.1.0-dev',
+  ]);
 
   const securityOnly = filterChangelogReleases(CHANGELOG_RELEASES, 'security', '');
   assert.equal(securityOnly.length >= 2, true);
@@ -124,9 +130,9 @@ test('CHANGELOG_RELEASES covers v0.1.0-dev through v0.4.0-dev and supports categ
     }
   }
 
-  const jwksSearch = filterChangelogReleases(CHANGELOG_RELEASES, 'all', 'JWKS');
-  assert.equal(jwksSearch.length, 1);
-  assert.equal(jwksSearch[0].version, 'v0.4.0-dev');
+  const vzAccountSearch = filterChangelogReleases(CHANGELOG_RELEASES, 'all', 'Akun VZ');
+  assert.equal(vzAccountSearch.length >= 1, true);
+  assert.equal(vzAccountSearch[0].version, 'v0.5.0-dev');
 });
 
 test('buildPageMetadata and AI crawler generators produce optimal 30-60 char titles, 120-160 char descriptions, and dynamic OG urls', () => {
@@ -171,5 +177,6 @@ test('buildPageMetadata and AI crawler generators produce optimal 30-60 char tit
   assert.equal(llmsFit.includes(CURRENT_DEV_VERSION), true);
   assert.equal(llmsFit.includes('/changelog'), true);
   assert.equal(llmsFit.includes('/humans.txt'), true);
-  assert.equal(llmsFullHealth.includes('RS256 JWKS'), true);
+  assert.equal(llmsFit.includes('https://myaccount.vz.gay/'), true);
+  assert.equal(llmsFullHealth.includes('ES256'), true);
 });

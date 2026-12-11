@@ -299,8 +299,8 @@ export function RecoveryTimelinePanel({
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {lang === 'id'
-                ? 'Anda tetap dapat memilih tampil sebagai Anonim setelah masuk melalui akun vz.gay (Auth0) di health.vz.gay.'
-                : 'You can still choose to post anonymously after signing in with your vz.gay Auth0 account on health.vz.gay.'}
+                ? 'Anda tetap dapat memilih tampil sebagai Anonim setelah masuk melalui Akun VZ di health.vz.gay.'
+                : 'You can still choose to post anonymously after signing in with your VZ Account on health.vz.gay.'}
             </p>
           </div>
           <button
@@ -309,7 +309,7 @@ export function RecoveryTimelinePanel({
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogIn className="w-3.5 h-3.5" />
-            <span>{lang === 'id' ? 'Masuk dengan Akun vz.gay' : 'Sign In with vz.gay'}</span>
+            <span>{lang === 'id' ? 'Masuk dengan Akun VZ' : 'Sign In with VZ Account'}</span>
           </button>
         </div>
       )}
