@@ -35,8 +35,8 @@ export function BrandFooter({ portal, lang, homeHref, onSwitchPortal }: BrandFoo
           </div>
           <p className="leading-relaxed max-w-md">
             {lang === 'id'
-              ? 'Layanan 2-in-1 kebugaran, pelacakan BMI/IMT, brankas konektor terenkripsi AES-256-GCM, portal berita RSS kesehatan resmi, dan linimasa komunitas pemulihan di ekosistem vz.gay.'
-              : '2-in-1 fitness monitoring, BMI/IMT tracking, AES-256-GCM encrypted connectors vault, official health RSS aggregator, and public recovery community timeline in the vz.gay ecosystem.'}
+              ? 'Layanan 2-in-1 kebugaran & kesehatan fisik-mental di ekosistem vz.gay: pelacakan BMI/IMT, brankas konektor terenkripsi AES-256-GCM, latihan napas & skrining mandiri PHQ-9/GAD-7, berita RSS resmi, dan ruang curhat anonim.'
+              : '2-in-1 fitness and holistic physical-mental health services in the vz.gay ecosystem: BMI/IMT tracking, AES-256-GCM encrypted connectors vault, guided breathing & PHQ-9/GAD-7 self-screenings, official health RSS, and anonymous peer support.'}
           </p>
           <p className="text-slate-500 dark:text-slate-500">
             © {new Date().getUTCFullYear()} PT Galeri Langkah Bahagia Yuwana (galbay) · vz.gay

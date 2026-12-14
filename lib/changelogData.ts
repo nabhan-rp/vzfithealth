@@ -23,9 +23,57 @@ export interface ChangelogRelease {
   items: ChangelogItem[];
 }
 
-export const CURRENT_DEV_VERSION = 'v0.5.0-dev';
+export const CURRENT_DEV_VERSION = 'v0.6.0-dev';
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    version: 'v0.6.0-dev',
+    dateIso: '2026-12-14',
+    dateDisplayId: '14 Desember 2026',
+    dateDisplayEn: 'December 14, 2026',
+    channel: 'dev',
+    headlineId: 'Ekspansi Holistik Kesehatan Fisik & Mental VZ Health (/mental, PHQ-9/GAD-7, Jurnal Emosi & Curhat Anonim)',
+    headlineEn: 'Holistic Physical & Mental Health Expansion on VZ Health (/mental, PHQ-9/GAD-7, Emotion Journal & Anonymous Support)',
+    summaryId:
+      'Memperluas health.vz.gay menjadi platform kesehatan fisik dan mental terpadu dengan halaman khusus /mental (latihan napas terpandu, grounding 5-4-3-2-1, skrining mandiri PHQ-9 & GAD-7), jurnal emosi & afirmasi di /checkin yang terbuka untuk tamu, ruang curhat anonim di /recovery, serta kanal berita dan direktori krisis psikologis resmi.',
+    summaryEn:
+      'Expanded health.vz.gay into a unified physical and mental health hub featuring a dedicated /mental page (guided breathing, 5-4-3-2-1 grounding, non-diagnostic PHQ-9 & GAD-7 screeners), guest-accessible emotion & affirmation check-ins, anonymous mental support mode in /recovery, and verified mental health news & crisis directories.',
+    items: [
+      {
+        id: 'v060-mental-hub',
+        category: 'feature',
+        portal: 'health',
+        titleId: 'Halaman Khusus /mental: Napas Terpandu, Grounding 5-4-3-2-1 & Skrining PHQ-9/GAD-7',
+        titleEn: 'Dedicated /mental Hub: Guided Breathing, 5-4-3-2-1 Grounding & PHQ-9/GAD-7 Screeners',
+        detailId:
+          'Hadir protokol pernapasan Box 4-4-4-4, Relaksasi 4-7-8, dan Resonance 4-6 dengan timer bebas-drift, panduan Grounding sensorik 5-4-3-2-1, serta skrining refleksi mandiri PHQ-9 & GAD-7 lengkap dengan penafian non-diagnostik dan jaring pengaman krisis otomatis.',
+        detailEn:
+          'Added Box 4-4-4-4, 4-7-8 Relaxation, and 4-6 Resonance guided breathing timers, interactive 5-4-3-2-1 sensory grounding, and non-diagnostic PHQ-9 & GAD-7 self-screeners with automatic crisis safety routing.',
+      },
+      {
+        id: 'v060-checkin-emotion',
+        category: 'feature',
+        portal: 'health',
+        titleId: 'Jurnal Emosi, Pemicu Stres & Afirmasi Harian di /checkin (Bebas Tamu & Auto-Taut)',
+        titleEn: 'Emotion Journal, Stress Triggers & Daily Affirmations in /checkin (Guest-Friendly & Auto-Linked)',
+        detailId:
+          'Check-in harian kini mencakup pemilih emosi, pemicu stres, afirmasi harian, dan daftar perawatan mental yang langsung bisa dipakai tamu secara lokal lalu otomatis digabung saat masuk Akun VZ.',
+        detailEn:
+          'Daily check-ins now include emotion tags, stress triggers, daily affirmations, and mental self-care checklists usable locally by guests and automatically linked upon VZ Account sign-in.',
+      },
+      {
+        id: 'v060-curhat-feeds-dir',
+        category: 'feature',
+        portal: 'health',
+        titleId: 'Ruang Curhat Anonim, Kanal RSS Kesehatan Jiwa & Direktori Krisis Psikologis',
+        titleEn: 'Anonymous Mental Support Space, Mental Health RSS Filter & Psychological Crisis Directory',
+        detailId:
+          'Menambahkan pintasan Curhat Anonim & penanda konten sensitif di /recovery, filter khusus Kesehatan Jiwa di /feeds (Kemenkes, WHO, NIMH), serta pemisahan kontak krisis psikologis (healing119.id, SEJIWA/HIMPSI, Into The Light, SAPA 129) di /directory.',
+        detailEn:
+          'Added 1-click Anonymous Support & optional content notes in /recovery, a dedicated Mental Health filter in /feeds (Kemenkes, WHO, NIMH), and categorized psychological crisis contacts (healing119.id, SEJIWA/HIMPSI, Into The Light, SAPA 129) in /directory.',
+      },
+    ],
+  },
   {
     version: 'v0.5.0-dev',
     dateIso: '2026-12-09',

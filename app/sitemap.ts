@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const fitPages = ['/', '/bmi', '/workouts', '/connectors', '/community', '/changelog'];
-  const healthPages = ['/', '/feeds', '/recovery', '/checkin', '/directory', '/changelog'];
+  const healthPages = ['/', '/mental', '/checkin', '/recovery', '/feeds', '/directory', '/changelog'];
   const crawlerPaths = [
     '/llms.txt',
     '/llms-full.txt',

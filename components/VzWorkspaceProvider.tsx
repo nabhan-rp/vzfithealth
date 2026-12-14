@@ -22,6 +22,7 @@ import {
   readBmiLogsFromIdb,
   saveBmiLogToIdb,
 } from '@/lib/localBmiIdb';
+import { mergeUniqueRecordsById } from '@/lib/mentalHealth';
 import {
   findRouteMetaByPath,
   getPortalHomeHref,
@@ -31,6 +32,8 @@ import {
   SEED_BMI_HISTORY,
   SEED_CONNECTORS,
   SEED_LOGGED_MEALS,
+  SEED_MENTAL_SCREENINGS,
+  SEED_MINDFULNESS_SESSIONS,
   SEED_RECOVERY_TIMELINE,
   SEED_SPORTS_TIMELINE,
   SEED_WELLNESS_CHECKINS,
@@ -45,6 +48,8 @@ import type {
   HealthFeedsPayload,
   Language,
   LoggedMeal,
+  MentalScreeningRecord,
+  MindfulnessSessionLog,
   NusantaraMealItem,
   PortalService,
   RecoveryTimelinePost,
@@ -54,12 +59,19 @@ import type {
 } from '@/lib/types';
 
 const PREFS_STORAGE_KEY = 'vz_fit_health_prefs_v2';
+const GUEST_HEALTH_STORAGE_KEY = 'vz_health_guest_wellness_v1';
 
 interface PersistedPrefs {
   lang?: Language;
   theme?: ThemeMode;
   cityId?: string;
   savedFeedIds?: string[];
+}
+
+interface GuestHealthStoragePayload {
+  checkins?: DailyWellnessCheckin[];
+  mentalScreenings?: MentalScreeningRecord[];
+  mindfulnessSessions?: MindfulnessSessionLog[];
 }
 
 interface AccountWorkspaceState {
@@ -69,6 +81,8 @@ interface AccountWorkspaceState {
   sportsPosts?: SportsTimelinePost[];
   recoveryPosts?: RecoveryTimelinePost[];
   checkins?: DailyWellnessCheckin[];
+  mentalScreenings?: MentalScreeningRecord[];
+  mindfulnessSessions?: MindfulnessSessionLog[];
 }
 
 function getAccountStateStorageKey(ownerKey: string): string {
@@ -160,6 +174,12 @@ export interface VzWorkspaceContextValue {
 
   checkins: DailyWellnessCheckin[];
   saveCheckin: (entry: DailyWellnessCheckin) => void;
+  mentalScreenings: MentalScreeningRecord[];
+  addMentalScreening: (record: MentalScreeningRecord) => void;
+  deleteMentalScreening: (id: string) => void;
+  mindfulnessSessions: MindfulnessSessionLog[];
+  addMindfulnessSession: (session: MindfulnessSessionLog) => void;
+  migratedHealthCount: number;
 }
 
 const VzWorkspaceContext = createContext<VzWorkspaceContextValue | null>(null);
@@ -244,6 +264,14 @@ function VzWorkspaceInner({
   const [recoveryPosts, setRecoveryPosts] =
     useState<RecoveryTimelinePost[]>(SEED_RECOVERY_TIMELINE);
   const [checkins, setCheckins] = useState<DailyWellnessCheckin[]>(SEED_WELLNESS_CHECKINS);
+  const [mentalScreenings, setMentalScreenings] = useState<MentalScreeningRecord[]>(
+    SEED_MENTAL_SCREENINGS
+  );
+  const [mindfulnessSessions, setMindfulnessSessions] = useState<MindfulnessSessionLog[]>(
+    SEED_MINDFULNESS_SESSIONS
+  );
+  const [migratedHealthCount, setMigratedHealthCount] = useState(0);
+  const [guestHealthHydrated, setGuestHealthHydrated] = useState(false);
 
   const mergeVaultSummariesIntoConnectors = useCallback((summaries: ConnectorVaultSummary[]) => {
     const byId = new Map(summaries.map((s) => [s.providerId, s]));
@@ -289,9 +317,10 @@ function VzWorkspaceInner({
     };
   }, []);
 
-  // Load BMI history from IndexedDB & auto-bind guest logs when Auth0 user signs in
+  // Load BMI & Health/Mental history and auto-bind guest logs when Akun VZ user signs in
   const authOwnerKey = authUser?.ownerKey ?? null;
   const authSub = authUser?.sub ?? null;
+  const authCandidatesKey = (authUser?.actorKeyCandidates ?? []).join('|');
 
   useEffect(() => {
     let active = true;
@@ -310,10 +339,13 @@ function VzWorkspaceInner({
           setMigratedBmiCount(migratedCount);
         }
 
+        let accountCheckins: DailyWellnessCheckin[] = [];
+        let accountScreenings: MentalScreeningRecord[] = [];
+        let accountSessions: MindfulnessSessionLog[] = [];
+
         try {
-          const candidateKeys = Array.from(
-            new Set([authOwnerKey, ...(authUser?.actorKeyCandidates ?? [])])
-          );
+          const extraCandidates = authCandidatesKey ? authCandidatesKey.split('|') : [];
+          const candidateKeys = Array.from(new Set([authOwnerKey, ...extraCandidates]));
           let matchedRaw: string | null = null;
           let matchedKey = authOwnerKey;
           for (const key of candidateKeys) {
@@ -339,14 +371,58 @@ function VzWorkspaceInner({
               if (Array.isArray(stateOnly.loggedMeals)) setLoggedMeals(stateOnly.loggedMeals);
               if (Array.isArray(stateOnly.sportsPosts)) setSportsPosts(stateOnly.sportsPosts);
               if (Array.isArray(stateOnly.recoveryPosts)) setRecoveryPosts(stateOnly.recoveryPosts);
-              if (Array.isArray(stateOnly.checkins)) setCheckins(stateOnly.checkins);
+              if (Array.isArray(stateOnly.checkins)) accountCheckins = stateOnly.checkins;
+              if (Array.isArray(stateOnly.mentalScreenings)) {
+                accountScreenings = stateOnly.mentalScreenings;
+              }
+              if (Array.isArray(stateOnly.mindfulnessSessions)) {
+                accountSessions = stateOnly.mindfulnessSessions;
+              }
             }
+          }
+
+          // Auto-bind local guest check-ins, screenings & mindfulness sessions into Akun VZ
+          const guestHealthRaw = window.localStorage.getItem(GUEST_HEALTH_STORAGE_KEY);
+          if (guestHealthRaw) {
+            const guestHealth = JSON.parse(guestHealthRaw) as GuestHealthStoragePayload;
+            const mergedCheckins = mergeUniqueRecordsById(
+              accountCheckins,
+              Array.isArray(guestHealth.checkins) ? guestHealth.checkins : []
+            );
+            const mergedScreenings = mergeUniqueRecordsById(
+              accountScreenings,
+              Array.isArray(guestHealth.mentalScreenings) ? guestHealth.mentalScreenings : []
+            );
+            const mergedSessions = mergeUniqueRecordsById(
+              accountSessions,
+              Array.isArray(guestHealth.mindfulnessSessions) ? guestHealth.mindfulnessSessions : []
+            );
+
+            accountCheckins = mergedCheckins.merged;
+            accountScreenings = mergedScreenings.merged;
+            accountSessions = mergedSessions.merged;
+
+            const totalMigrated =
+              mergedCheckins.addedCount +
+              mergedScreenings.addedCount +
+              mergedSessions.addedCount;
+            if (totalMigrated > 0 && active) {
+              setMigratedHealthCount(totalMigrated);
+            }
+            window.localStorage.removeItem(GUEST_HEALTH_STORAGE_KEY);
           }
         } catch {
           // ignore storage errors
         }
 
-        // Fetch authenticated user's multi-var encrypted vault summary from Cloudflare Worker / D1
+        if (active) {
+          setCheckins(accountCheckins);
+          setMentalScreenings(accountScreenings);
+          setMindfulnessSessions(accountSessions);
+          setGuestHealthHydrated(true);
+        }
+
+        // Fetch authenticated user's multi-var encrypted vault summary
         setConnectorVaultLoading(true);
         try {
           const res = await authFetch('/api/connectors/vault', { method: 'GET' });
@@ -366,14 +442,43 @@ function VzWorkspaceInner({
         if (!active) return;
         setBmiHistory(guestLogs);
         setMigratedBmiCount(0);
+        setMigratedHealthCount(0);
         setConnectors(SEED_CONNECTORS);
+
+        try {
+          const guestHealthRaw = window.localStorage.getItem(GUEST_HEALTH_STORAGE_KEY);
+          if (guestHealthRaw) {
+            const parsed = JSON.parse(guestHealthRaw) as GuestHealthStoragePayload;
+            setCheckins(Array.isArray(parsed.checkins) ? parsed.checkins : SEED_WELLNESS_CHECKINS);
+            setMentalScreenings(
+              Array.isArray(parsed.mentalScreenings)
+                ? parsed.mentalScreenings
+                : SEED_MENTAL_SCREENINGS
+            );
+            setMindfulnessSessions(
+              Array.isArray(parsed.mindfulnessSessions)
+                ? parsed.mindfulnessSessions
+                : SEED_MINDFULNESS_SESSIONS
+            );
+          } else {
+            setCheckins(SEED_WELLNESS_CHECKINS);
+            setMentalScreenings(SEED_MENTAL_SCREENINGS);
+            setMindfulnessSessions(SEED_MINDFULNESS_SESSIONS);
+          }
+        } catch {
+          setCheckins(SEED_WELLNESS_CHECKINS);
+          setMentalScreenings(SEED_MENTAL_SCREENINGS);
+          setMindfulnessSessions(SEED_MINDFULNESS_SESSIONS);
+        } finally {
+          if (active) setGuestHealthHydrated(true);
+        }
       }
     })();
 
     return () => {
       active = false;
     };
-  }, [authOwnerKey, authSub, authFetch, mergeVaultSummariesIntoConnectors]);
+  }, [authOwnerKey, authSub, authCandidatesKey, authFetch, mergeVaultSummariesIntoConnectors]);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -415,7 +520,22 @@ function VzWorkspaceInner({
     }
   }, [prefsHydrated, lang, theme, cityId, savedFeedIds]);
 
-  // Persist authenticated user's workspace records scoped strictly to Auth0 ownerKey with FNV-1a integrity checksum
+  // Persist guest health & mental records locally when not signed in
+  useEffect(() => {
+    if (authOwnerKey || !guestHealthHydrated) return;
+    const guestPayload: GuestHealthStoragePayload = {
+      checkins,
+      mentalScreenings,
+      mindfulnessSessions,
+    };
+    try {
+      window.localStorage.setItem(GUEST_HEALTH_STORAGE_KEY, JSON.stringify(guestPayload));
+    } catch {
+      // ignore quota error
+    }
+  }, [authOwnerKey, guestHealthHydrated, checkins, mentalScreenings, mindfulnessSessions]);
+
+  // Persist authenticated user's workspace records scoped strictly to Akun VZ ownerKey with FNV-1a integrity checksum
   useEffect(() => {
     if (!authOwnerKey) return;
     const stateOnly: AccountWorkspaceState = {
@@ -425,6 +545,8 @@ function VzWorkspaceInner({
       sportsPosts,
       recoveryPosts,
       checkins,
+      mentalScreenings,
+      mindfulnessSessions,
     };
     const _checksum = computeAccountStorageChecksum(authOwnerKey, JSON.stringify(stateOnly));
     try {
@@ -435,7 +557,17 @@ function VzWorkspaceInner({
     } catch {
       // ignore quota error
     }
-  }, [authOwnerKey, workouts, connectors, loggedMeals, sportsPosts, recoveryPosts, checkins]);
+  }, [
+    authOwnerKey,
+    workouts,
+    connectors,
+    loggedMeals,
+    sportsPosts,
+    recoveryPosts,
+    checkins,
+    mentalScreenings,
+    mindfulnessSessions,
+  ]);
 
   const seedEnvironment = useCallback((data: EnvironmentReadinessData) => {
     setEnvData((prev) => prev ?? data);
@@ -863,6 +995,18 @@ function VzWorkspaceInner({
     setCheckins((prev) => [entry, ...prev]);
   }, []);
 
+  const addMentalScreening = useCallback((record: MentalScreeningRecord) => {
+    setMentalScreenings((prev) => [record, ...prev].slice(0, 60));
+  }, []);
+
+  const deleteMentalScreening = useCallback((id: string) => {
+    setMentalScreenings((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const addMindfulnessSession = useCallback((session: MindfulnessSessionLog) => {
+    setMindfulnessSessions((prev) => [session, ...prev].slice(0, 100));
+  }, []);
+
   const getHomeHref = useCallback(
     (targetPortal: PortalService = portal) => getPortalHomeHref(targetPortal, requestHostname),
     [portal, requestHostname]
@@ -937,6 +1081,12 @@ function VzWorkspaceInner({
       addRecoveryReply,
       checkins,
       saveCheckin,
+      mentalScreenings,
+      addMentalScreening,
+      deleteMentalScreening,
+      mindfulnessSessions,
+      addMindfulnessSession,
+      migratedHealthCount,
     }),
     [
       portal,
@@ -984,6 +1134,12 @@ function VzWorkspaceInner({
       addRecoveryReply,
       checkins,
       saveCheckin,
+      mentalScreenings,
+      addMentalScreening,
+      deleteMentalScreening,
+      mindfulnessSessions,
+      addMindfulnessSession,
+      migratedHealthCount,
     ]
   );
 

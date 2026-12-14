@@ -18,7 +18,7 @@ const WellnessCheckinPanel = dynamic(
 
 export function CheckinPageClient() {
   const { user: authUser } = useAuth0Vz();
-  const { lang, checkins, openAccountModal, saveCheckin } = useVzWorkspace();
+  const { lang, checkins, migratedHealthCount, openAccountModal, saveCheckin } = useVzWorkspace();
 
   return (
     <div className="space-y-6">
@@ -28,13 +28,13 @@ export function CheckinPageClient() {
         breadcrumbLabel="Check-in"
         title={
           lang === 'id'
-            ? 'Check-in Harian Tidur, Hidrasi & Pemulihan'
-            : 'Daily Sleep, Hydration & Recovery Check-in'
+            ? 'Check-in Fisik & Jurnal Emosi Harian'
+            : 'Daily Physical Check-in & Emotion Journal'
         }
         description={
           lang === 'id'
-            ? 'Catat kualitas tidur, asupan air, nadi istirahat, suasana hati, tingkat stres, dan kebiasaan pemulihan harian Anda.'
-            : 'Track daily sleep duration, water intake, resting heart rate, mood, stress level, and personal recovery habits.'
+            ? 'Rekam tidur, hidrasi, denyut nadi istirahat, tag emosi, pemicu stres, afirmasi harian, serta kebiasaan perawatan fisik-mental. Terbuka untuk tamu dan otomatis tertaut saat login.'
+            : 'Track sleep, hydration, resting heart rate, emotion tags, stress triggers, daily affirmations, and physical-mental self-care. Open to guests and auto-linked on sign-in.'
         }
       />
 
@@ -42,6 +42,7 @@ export function CheckinPageClient() {
         lang={lang}
         checkins={checkins}
         authUser={authUser}
+        migratedHealthCount={migratedHealthCount}
         onRequireAuth={openAccountModal}
         onSaveCheckin={saveCheckin}
       />

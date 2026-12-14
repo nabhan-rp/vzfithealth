@@ -41,13 +41,13 @@ export function FeedsPageClient({ initialFeeds }: FeedsPageClientProps) {
         breadcrumbLabel={lang === 'id' ? 'Berita RSS Resmi' : 'Official Health RSS'}
         title={
           lang === 'id'
-            ? 'Portal Agregasi Berita RSS Kesehatan Resmi'
-            : 'Official Health RSS News Aggregator'
+            ? 'Portal Berita RSS Kesehatan Fisik & Jiwa'
+            : 'Official Physical & Mental Health RSS'
         }
         description={
           lang === 'id'
-            ? 'Umpan langsung dari Kementerian Kesehatan RI, Antara Kesehatan, WHO, NIH MedlinePlus, dan CDC melalui daftar sumber terverifikasi.'
-            : 'Live bulletins directly from Kemenkes RI, Antara Health, WHO, NIH MedlinePlus, and CDC through an SSRF-safe allowlist.'
+            ? 'Umpan langsung dari Kementerian Kesehatan RI, Antara Kesehatan, WHO, NIMH (Kesehatan Jiwa), NIH MedlinePlus, dan CDC melalui daftar sumber resmi terverifikasi.'
+            : 'Live bulletins from Kemenkes RI, Antara Health, WHO, NIMH (Mental Health), NIH MedlinePlus, and CDC through curated official health sources.'
         }
       />
 

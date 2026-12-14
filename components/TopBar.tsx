@@ -58,7 +58,7 @@ export function TopBar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Single-line Brand Monogram + Wordmark */}
         <Link
           href={homeHref}
@@ -68,10 +68,10 @@ export function TopBar({
           <span>{brandTitle}</span>
         </Link>
 
-        {/* Zone 2: 5 real Next.js App Router single-line links */}
+        {/* Zone 2: Single-line Next.js App Router links */}
         <nav
           aria-label={lang === 'id' ? 'Navigasi Utama' : 'Primary Navigation'}
-          className="hidden md:flex items-center gap-6"
+          className="hidden md:flex items-center gap-4 lg:gap-6"
         >
           {navLinks.map((item) => {
             const isActive = isNavHrefActive(pathname, item.href, portal);

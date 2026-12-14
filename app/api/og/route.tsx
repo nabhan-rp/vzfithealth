@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
   const brandName = isFit ? 'VZ Fit' : 'VZ Health';
   const badgeLabel = isFit
     ? 'KEBUGARAN · IMT KEMENKES · STOPWATCH MILIDETIK'
-    : 'BERITA RSS KESEHATAN RESMI · KOMUNITAS PEMULIHAN';
+    : 'KESEHATAN FISIK & MENTAL · PHQ-9 & GAD-7 · RSS RESMI';
 
   return new ImageResponse(
     (

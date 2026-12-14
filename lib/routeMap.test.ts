@@ -15,6 +15,7 @@ test('inferPortalFromPathname resolves dedicated Fit and Health routes accuratel
   assert.equal(inferPortalFromPathname('/community'), 'fit');
   assert.equal(inferPortalFromPathname('/fit'), 'fit');
 
+  assert.equal(inferPortalFromPathname('/mental'), 'health');
   assert.equal(inferPortalFromPathname('/feeds'), 'health');
   assert.equal(inferPortalFromPathname('/recovery'), 'health');
   assert.equal(inferPortalFromPathname('/checkin'), 'health');
@@ -37,13 +38,17 @@ test('isNavHrefActive matches exact pages and home routes without false positive
   assert.equal(isNavHrefActive('/bmi', '/', 'fit'), false);
   assert.equal(isNavHrefActive('/bmi', '/bmi', 'fit'), true);
   assert.equal(isNavHrefActive('/health', '/health', 'health'), true);
+  assert.equal(isNavHrefActive('/mental', '/health', 'health'), false);
+  assert.equal(isNavHrefActive('/mental', '/mental', 'health'), true);
   assert.equal(isNavHrefActive('/feeds', '/health', 'health'), false);
   assert.equal(isNavHrefActive('/feeds', '/feeds', 'health'), true);
 });
 
-test('module routes expose 4 dedicated pages per portal and lookup metadata', () => {
+test('module routes expose 4 Fit pages and 5 Health pages (including /mental) and lookup metadata', () => {
   assert.equal(getModuleRoutesForPortal('fit').length, 4);
-  assert.equal(getModuleRoutesForPortal('health').length, 4);
+  assert.equal(getModuleRoutesForPortal('health').length, 5);
   assert.equal(findRouteMetaByPath('/bmi')?.id, 'bmi');
+  assert.equal(findRouteMetaByPath('/mental')?.id, 'mental');
+  assert.equal(findRouteMetaByPath('/mental')?.portal, 'health');
   assert.equal(findRouteMetaByPath('/directory')?.portal, 'health');
 });

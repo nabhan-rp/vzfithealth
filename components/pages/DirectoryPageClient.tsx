@@ -26,13 +26,13 @@ export function DirectoryPageClient() {
         breadcrumbLabel={lang === 'id' ? 'Direktori Resmi' : 'Official Directory'}
         title={
           lang === 'id'
-            ? 'Direktori Layanan & Kontak Kegawatdaruratan Kesehatan'
-            : 'Official Health & Emergency Hotline Directory'
+            ? 'Direktori Krisis Psikologis & Darurat Medis'
+            : 'Psychological Crisis & Medical Emergency Directory'
         }
         description={
           lang === 'id'
-            ? 'Daftar nomor darurat medis resmi Indonesia, layanan konseling kesehatan jiwa Kemenkes RI, serta penafian keselamatan medis.'
-            : 'Verified Indonesian emergency medical hotlines, Kemenkes RI mental health counseling services, and clinical safety notice.'
+            ? 'Kontak resmi layanan konseling jiwa Kemenkes 119 ext. 8 (healing119.id), HIMPSI/SEJIWA, Into The Light, SAPA 129, serta darurat medis PSC 119 dan 112.'
+            : 'Verified Indonesian mental health crisis lines (Kemenkes 119 ext. 8 / healing119.id, HIMPSI, Into The Light, SAPA 129) and physical emergency hotlines (PSC 119, 112).'
         }
       />
 

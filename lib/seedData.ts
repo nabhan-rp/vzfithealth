@@ -3,7 +3,10 @@ import type {
   DailyWellnessCheckin,
   FitnessConnector,
   LoggedMeal,
+  MentalScreeningRecord,
+  MindfulnessSessionLog,
   NusantaraMealItem,
+  OfficialHotlineItem,
   RecoveryTimelinePost,
   SportsTimelinePost,
   WorkoutEntry,
@@ -16,6 +19,8 @@ export const SEED_LOGGED_MEALS: LoggedMeal[] = [];
 export const SEED_SPORTS_TIMELINE: SportsTimelinePost[] = [];
 export const SEED_RECOVERY_TIMELINE: RecoveryTimelinePost[] = [];
 export const SEED_WELLNESS_CHECKINS: DailyWellnessCheckin[] = [];
+export const SEED_MENTAL_SCREENINGS: MentalScreeningRecord[] = [];
+export const SEED_MINDFULNESS_SESSIONS: MindfulnessSessionLog[] = [];
 
 // Available integration definitions (all start disconnected in production)
 export const SEED_CONNECTORS: FitnessConnector[] = [
@@ -157,42 +162,110 @@ export const NUSANTARA_MEAL_CATALOG: NusantaraMealItem[] = [
   },
 ];
 
-// Official Indonesian emergency & health hotlines (verified reference directory)
-export const OFFICIAL_HEALTH_HOTLINES = [
+// Official Indonesian psychological counseling, crisis & medical emergency hotlines
+export const OFFICIAL_HEALTH_HOTLINES: OfficialHotlineItem[] = [
+  {
+    id: 'healing-119',
+    category: 'psychological',
+    nameId: 'Layanan Kesehatan Jiwa Kemenkes (healing119.id)',
+    nameEn: 'Kemenkes Mental Health Hotline (healing119.id)',
+    phone: '119 (ext. 8)',
+    telHref: 'tel:119',
+    hoursId: '24 Jam · Konseling Gratis Kemenkes RI',
+    hoursEn: '24/7 · Free Official Kemenkes Counseling',
+    descId:
+      'Layanan konseling psikologis awal, pencegahan krisis bunuh diri, dan rujukan kesehatan jiwa resmi Kementerian Kesehatan RI.',
+    descEn:
+      'Official initial psychological counseling, suicide crisis prevention, and mental health referral service by Kemenkes RI.',
+    url: 'https://healing119.id/',
+  },
+  {
+    id: 'sejiwa-himpsi',
+    category: 'psychological',
+    nameId: 'Layanan Konseling Psikologi SEJIWA & HIMPSI',
+    nameEn: 'SEJIWA & HIMPSI Psychological Counseling Directory',
+    phone: '119 (ext. 8)',
+    telHref: 'tel:119',
+    hoursId: 'Direktori Psikolog Klinis Berlisensi',
+    hoursEn: 'Licensed Clinical Psychologist Directory',
+    descId:
+      'Rujukan psikolog klinis Himpunan Psikologi Indonesia (HIMPSI) untuk pendampingan kecemasan, depresi, trauma, dan kesehatan mental keluarga.',
+    descEn:
+      'Indonesian Psychological Association (HIMPSI) directory for licensed clinical support with anxiety, depression, trauma, and family counseling.',
+    url: 'https://himpsi.or.id/',
+  },
+  {
+    id: 'into-the-light',
+    category: 'psychological',
+    nameId: 'Into The Light Indonesia',
+    nameEn: 'Into The Light Indonesia',
+    phone: 'Portal Edukasi & Rujukan',
+    hoursId: 'Panduan Krisis & Daftar Layanan Terdekat',
+    hoursEn: 'Crisis Guides & Local Support Finder',
+    descId:
+      'Komunitas berbasis bukti untuk edukasi kesehatan jiwa, panduan mendampingi teman dalam krisis, serta direktori layanan konseling terjangkau di Indonesia.',
+    descEn:
+      'Evidence-based Indonesian initiative offering mental health literacy, crisis support guides, and an affordable counseling directory.',
+    url: 'https://www.intothelightid.org/tentang-bunuh-diri/layanan-konseling/',
+  },
+  {
+    id: 'sapa-129',
+    category: 'psychological',
+    nameId: 'Layanan Sahabat Perempuan & Anak (SAPA 129)',
+    nameEn: 'Women & Child Support Hotline (SAPA 129)',
+    phone: '129 / WA 08111-129-129',
+    telHref: 'tel:129',
+    hoursId: '24 Jam · KemenPPPA RI',
+    hoursEn: '24/7 · Ministry of Women Empowerment & Child Protection',
+    descId:
+      'Pendampingan psikologis, pelaporan kekerasan, dan perlindungan aman bagi perempuan, anak, serta keluarga di seluruh Indonesia.',
+    descEn:
+      'Psychological assistance, safe reporting, and protection services for women, children, and families across Indonesia.',
+    url: 'https://www.kemenpppa.go.id/',
+  },
   {
     id: 'psc-119',
+    category: 'medical',
     nameId: 'PSC 119 Kemenkes RI',
     nameEn: 'PSC 119 Ministry of Health Emergency',
     phone: '119 (ext. 9)',
-    descId: 'Layanan kegawatdaruratan medis 24 jam & ambulans darurat Kementerian Kesehatan RI.',
-    descEn: '24/7 national medical emergency dispatch and ambulance coordination by Kemenkes RI.',
+    telHref: 'tel:119',
+    hoursId: '24 Jam · Ambulans & Gawat Darurat',
+    hoursEn: '24/7 · Ambulance & Medical Dispatch',
+    descId:
+      'Layanan kegawatdaruratan medis 24 jam & koordinasi ambulans darurat Kementerian Kesehatan RI.',
+    descEn:
+      '24/7 national medical emergency dispatch and ambulance coordination by Kemenkes RI.',
     url: 'https://kemkes.go.id/',
   },
   {
     id: 'darurat-112',
+    category: 'medical',
     nameId: 'Panggilan Darurat Nasional 112',
     nameEn: 'Indonesia National Emergency 112',
     phone: '112',
-    descId: 'Nomor darurat terpadu bebas pulsa untuk kejadian medis, kebakaran, dan penyelamatan.',
-    descEn: 'Toll-free unified emergency hotline for urgent medical, fire, and rescue response.',
+    telHref: 'tel:112',
+    hoursId: '24 Jam · Bebas Pulsa Nasional',
+    hoursEn: '24/7 · Toll-Free National Dispatch',
+    descId:
+      'Nomor darurat terpadu bebas pulsa untuk kejadian medis mendesak, kecelakaan, kebakaran, dan penyelamatan.',
+    descEn:
+      'Toll-free unified emergency hotline for urgent medical incidents, accidents, fire, and rescue response.',
     url: 'https://layanan112.komdigi.go.id/',
   },
   {
-    id: 'healing-119',
-    nameId: 'Layanan Kesehatan Jiwa Kemenkes (healing119.id)',
-    nameEn: 'Kemenkes Mental Health Support (healing119.id)',
-    phone: '119 (ext. 8)',
-    descId: 'Konseling psikologis awal & dukungan kesehatan jiwa resmi Kementerian Kesehatan RI.',
-    descEn: 'Official initial psychological counseling and mental wellness hotline by Kemenkes RI.',
-    url: 'https://healing119.id/',
-  },
-  {
     id: 'bpjs-165',
-    nameId: 'BPJS Kesehatan Care Center',
-    nameEn: 'BPJS Kesehatan Care Center',
+    category: 'medical',
+    nameId: 'BPJS Kesehatan Care Center (termasuk Poli Jiwa)',
+    nameEn: 'BPJS Kesehatan Care Center (incl. Mental Care)',
     phone: '165',
-    descId: 'Informasi kepesertaan JKN, faskes tingkat pertama, dan rujukan layanan kesehatan.',
-    descEn: 'JKN health coverage assistance, primary care facility lookup, and referral guidance.',
+    telHref: 'tel:165',
+    hoursId: '24 Jam · Informasi Faskes & Rujukan JKN',
+    hoursEn: '24/7 · Primary Care & JKN Referral Info',
+    descId:
+      'Informasi kepesertaan JKN, faskes tingkat pertama (Puskesmas), serta rujukan layanan medis fisik maupun Poli Jiwa / psikiatri yang ditanggung BPJS.',
+    descEn:
+      'JKN coverage guidance, primary clinic lookup, and referral details for both physical care and BPJS-covered psychiatric / mental health clinics.',
     url: 'https://www.bpjs-kesehatan.go.id/',
   },
 ];

@@ -69,29 +69,16 @@ export const FIT_MODULE_ROUTES: PortalNavRoute[] = [
 
 export const HEALTH_MODULE_ROUTES: PortalNavRoute[] = [
   {
-    id: 'feeds',
-    path: '/feeds',
-    labelId: 'Berita RSS',
-    labelEn: 'Health RSS',
-    titleId: 'Agregasi Berita RSS Kesehatan Resmi',
-    titleEn: 'Official Health RSS News Aggregator',
+    id: 'mental',
+    path: '/mental',
+    labelId: 'Mental',
+    labelEn: 'Mental',
+    titleId: 'Ruang Kesehatan Mental, Napas & Skrining',
+    titleEn: 'Mental Wellness, Breathing & Self-Screening',
     descId:
-      'Umpan langsung terverifikasi dari Kementerian Kesehatan RI, Antara Kesehatan, WHO, NIH MedlinePlus, dan CDC.',
+      'Latihan pernapasan terpandu (Box 4-4-4-4, 4-7-8, 4-6), Grounding 5-4-3-2-1, serta skrining mandiri PHQ-9 dan GAD-7 non-diagnostik. Terbuka untuk tamu dan otomatis tertaut saat login.',
     descEn:
-      'Verified live bulletins aggregated directly from Kemenkes RI, Antara Health, WHO, NIH MedlinePlus, and CDC.',
-    portal: 'health',
-  },
-  {
-    id: 'recovery',
-    path: '/recovery',
-    labelId: 'Pemulihan',
-    labelEn: 'Recovery',
-    titleId: 'Linimasa Komunitas Pemulihan',
-    titleEn: 'Peer Recovery Support Timeline',
-    descId:
-      'Ruang aman kronologis untuk berbagi progres pemulihan cedera, kesehatan mental, dan saling menguatkan dengan opsi kirim anonim.',
-    descEn:
-      'Supportive chronological space to share injury rehab, mental wellness progress, and peer encouragement with optional anonymous posting.',
+      'Guided breathing (Box 4-4-4-4, 4-7-8, 4-6), 5-4-3-2-1 Grounding, and non-diagnostic PHQ-9 & GAD-7 self-screenings. Open to guests and auto-linked on sign-in.',
     portal: 'health',
   },
   {
@@ -99,12 +86,38 @@ export const HEALTH_MODULE_ROUTES: PortalNavRoute[] = [
     path: '/checkin',
     labelId: 'Check-in',
     labelEn: 'Check-in',
-    titleId: 'Check-in Harian Tidur, Hidrasi & Pemulihan',
-    titleEn: 'Daily Sleep, Hydration & Recovery Check-in',
+    titleId: 'Check-in Fisik & Jurnal Emosi Harian',
+    titleEn: 'Daily Physical Check-in & Emotion Journal',
     descId:
-      'Rekam durasi tidur, asupan air, denyut nadi istirahat, suasana hati, tingkat stres, dan daftar kebiasaan pemulihan harian Anda.',
+      'Rekam tidur, hidrasi, denyut nadi istirahat, tag emosi, pemicu stres, afirmasi harian, dan kebiasaan perawatan fisik-mental. Bebas dipakai tamu lokal.',
     descEn:
-      'Log daily sleep hours, hydration, resting heart rate, mood, stress level, and personal recovery habits.',
+      'Log sleep, hydration, resting heart rate, emotion tags, stress triggers, daily affirmations, and physical-mental care habits. Open to guests locally.',
+    portal: 'health',
+  },
+  {
+    id: 'recovery',
+    path: '/recovery',
+    labelId: 'Pemulihan',
+    labelEn: 'Recovery',
+    titleId: 'Linimasa Pemulihan & Ruang Curhat Anonim',
+    titleEn: 'Recovery Timeline & Anonymous Support Space',
+    descId:
+      'Ruang aman kronologis untuk berbagi pemulihan fisik, kecemasan, burnout, dan curhat kesehatan mental dengan pintasan mode anonim serta catatan sensitif.',
+    descEn:
+      'Safe chronological space to share physical rehab, anxiety, burnout, and mental health reflections with 1-click anonymous mode and optional content notes.',
+    portal: 'health',
+  },
+  {
+    id: 'feeds',
+    path: '/feeds',
+    labelId: 'Berita',
+    labelEn: 'Feeds',
+    titleId: 'Berita RSS Kesehatan Fisik & Jiwa Resmi',
+    titleEn: 'Official Physical & Mental Health RSS Feeds',
+    descId:
+      'Umpan langsung terverifikasi dari Kementerian Kesehatan RI, Antara Kesehatan, WHO, NIMH Kesehatan Jiwa, NIH MedlinePlus, dan CDC.',
+    descEn:
+      'Verified live bulletins aggregated directly from Kemenkes RI, Antara Health, WHO, NIMH Mental Health, NIH MedlinePlus, and CDC.',
     portal: 'health',
   },
   {
@@ -112,12 +125,12 @@ export const HEALTH_MODULE_ROUTES: PortalNavRoute[] = [
     path: '/directory',
     labelId: 'Direktori',
     labelEn: 'Directory',
-    titleId: 'Direktori Layanan & Kontak Kesehatan Resmi',
-    titleEn: 'Official Health & Emergency Hotline Directory',
+    titleId: 'Direktori Krisis Psikologis & Darurat Medis',
+    titleEn: 'Psychological Crisis & Medical Emergency Directory',
     descId:
-      'Akses cepat layanan kegawatdaruratan medis, konseling kesehatan jiwa Kemenkes, BPJS Care Center 165, dan informasi keselamatan medis.',
+      'Akses cepat konseling jiwa Kemenkes (healing119.id 119 ext. 8), SEJIWA/HIMPSI, Into The Light, SAPA 129, PSC 119, 112 Nasional, dan BPJS 165.',
     descEn:
-      'Quick access to Indonesian emergency medical hotlines, Kemenkes mental health counseling, BPJS Care Center 165, and medical safety guidance.',
+      'Quick access to Kemenkes mental health counseling (healing119.id 119 ext. 8), SEJIWA/HIMPSI, Into The Light, SAPA 129, PSC 119, 112, and BPJS 165.',
     portal: 'health',
   },
 ];
@@ -133,6 +146,8 @@ export function inferPortalFromPathname(pathname: string | null | undefined): Po
   if (
     normalized === '/health' ||
     normalized.startsWith('/health/') ||
+    normalized === '/mental' ||
+    normalized.startsWith('/mental/') ||
     normalized === '/feeds' ||
     normalized.startsWith('/feeds/') ||
     normalized === '/recovery' ||

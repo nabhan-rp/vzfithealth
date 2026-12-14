@@ -111,10 +111,11 @@ test('computeAccountStorageChecksum detects tampered client storage payloads', (
   assert.notEqual(sumA, sumTampered);
 });
 
-test('CHANGELOG_RELEASES covers v0.1.0-dev through v0.5.0-dev and supports category + query filtering', () => {
-  assert.equal(CURRENT_DEV_VERSION, 'v0.5.0-dev');
+test('CHANGELOG_RELEASES covers v0.1.0-dev through v0.6.0-dev and supports category + query filtering', () => {
+  assert.equal(CURRENT_DEV_VERSION, 'v0.6.0-dev');
   const versions = CHANGELOG_RELEASES.map((r) => r.version);
   assert.deepEqual(versions, [
+    'v0.6.0-dev',
     'v0.5.0-dev',
     'v0.4.0-dev',
     'v0.3.0-dev',
@@ -132,7 +133,11 @@ test('CHANGELOG_RELEASES covers v0.1.0-dev through v0.5.0-dev and supports categ
 
   const vzAccountSearch = filterChangelogReleases(CHANGELOG_RELEASES, 'all', 'Akun VZ');
   assert.equal(vzAccountSearch.length >= 1, true);
-  assert.equal(vzAccountSearch[0].version, 'v0.5.0-dev');
+  assert.equal(vzAccountSearch.some((r) => r.version === 'v0.5.0-dev'), true);
+
+  const mentalSearch = filterChangelogReleases(CHANGELOG_RELEASES, 'all', 'PHQ-9');
+  assert.equal(mentalSearch.length >= 1, true);
+  assert.equal(mentalSearch[0].version, 'v0.6.0-dev');
 });
 
 test('buildPageMetadata and AI crawler generators produce optimal 30-60 char titles, 120-160 char descriptions, and dynamic OG urls', () => {
@@ -144,6 +149,7 @@ test('buildPageMetadata and AI crawler generators produce optimal 30-60 char tit
     ['fit', 'community'],
     ['fit', 'changelog'],
     ['health', 'overview'],
+    ['health', 'mental'],
     ['health', 'feeds'],
     ['health', 'recovery'],
     ['health', 'checkin'],

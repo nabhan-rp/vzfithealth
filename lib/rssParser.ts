@@ -65,9 +65,54 @@ export const OFFICIAL_HEALTH_FEED_SOURCES: HealthFeedSourceDef[] = [
     category: 'CDC Advisory',
     limit: 4,
   },
+  {
+    id: 'nimh-mental-health',
+    name: 'NIMH (NIH) · Kesehatan Jiwa & Riset',
+    scope: 'mental_health',
+    portalUrl: 'https://www.nimh.nih.gov/news',
+    endpoint: 'https://www.nimh.nih.gov/site-info/rss-feeds/science-updates.xml',
+    category: 'Kesehatan Jiwa · NIMH',
+    limit: 5,
+  },
 ];
 
 export const CURATED_FALLBACK_HEALTH_ITEMS: HealthFeedItem[] = [
+  {
+    id: 'fallback-kemkes-mental-1',
+    sourceId: 'kemkes-sehatnegeriku',
+    sourceName: 'Kementerian Kesehatan RI (Sehat Negeriku)',
+    scope: 'mental_health',
+    title: 'Pentingnya Deteksi Dini Stres, Kecemasan, dan Akses Konseling Kesehatan Jiwa di Layanan Primer',
+    summary:
+      'Kementerian Kesehatan RI mendorong masyarakat mengenali tanda awal kelelahan mental, menjaga kualitas tidur, serta memanfaatkan layanan konseling resmi healing119.id dan Puskesmas tanpa stigma.',
+    url: 'https://healing119.id/',
+    publishedAt: '2026-12-10T08:00:00.000Z',
+    category: 'Kesehatan Jiwa · Kemenkes RI',
+  },
+  {
+    id: 'fallback-nimh-mental-1',
+    sourceId: 'nimh-mental-health',
+    sourceName: 'NIMH (NIH) · Kesehatan Jiwa & Riset',
+    scope: 'mental_health',
+    title: 'Caring for Your Mental Health: Evidence-Based Stress Management, Sleep & Self-Care',
+    summary:
+      'National Institute of Mental Health (NIH) highlights practical daily habits — paced breathing, consistent sleep schedules, social connection, and timely professional support — to strengthen psychological resilience.',
+    url: 'https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health',
+    publishedAt: '2026-12-09T11:30:00.000Z',
+    category: 'Kesehatan Jiwa · NIMH',
+  },
+  {
+    id: 'fallback-who-mental-1',
+    sourceId: 'who-news',
+    sourceName: 'World Health Organization (WHO Newsroom)',
+    scope: 'mental_health',
+    title: 'WHO Mental Health & Stress Guide: Practical Grounding and Community Peer Support',
+    summary:
+      'WHO evidence-based stress management recommendations emphasize sensory grounding, slow exhalation breathing, value-aligned daily routines, and stigma-free community care.',
+    url: 'https://www.who.int/health-topics/mental-health',
+    publishedAt: '2026-12-08T09:15:00.000Z',
+    category: 'Kesehatan Jiwa · WHO',
+  },
   {
     id: 'fallback-kemkes-1',
     sourceId: 'kemkes-sehatnegeriku',

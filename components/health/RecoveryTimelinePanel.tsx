@@ -1,7 +1,17 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Award, HeartHandshake, LogIn, MessageSquare, Send, Sparkles } from 'lucide-react';
+import { useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import {
+  Award,
+  Eye,
+  HeartHandshake,
+  LogIn,
+  MessageSquare,
+  Send,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
 import type { VzAuthUser } from '@/lib/auth0Config';
 import {
   formatRelativeTime,
@@ -29,8 +39,10 @@ interface RecoveryTimelinePanelProps {
 
 const TOPICS: Array<'all' | RecoveryTopic> = [
   'all',
-  'injury_rehab',
+  'mental_curhat',
+  'anxiety_burnout',
   'mental_wellness',
+  'injury_rehab',
   'post_illness',
   'healthy_habits',
   'general_support',
@@ -48,16 +60,33 @@ export function RecoveryTimelinePanel({
   const [filterTopic, setFilterTopic] = useState<'all' | RecoveryTopic>('all');
   const [customAuthorName, setCustomAuthorName] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
-  const [topic, setTopic] = useState<RecoveryTopic>('injury_rehab');
+  const [topic, setTopic] = useState<RecoveryTopic>('mental_curhat');
   const [mood, setMood] = useState<RecoveryMood>('improving');
   const [milestoneLabel, setMilestoneLabel] = useState('');
+  const [contentNote, setContentNote] = useState('');
   const [body, setBody] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
 
   const [replyOpenId, setReplyOpenId] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const effectiveAuthorName = customAuthorName.trim() || authUser?.name || '';
+
+  const handleQuickAnonCurhat = () => {
+    setFilterTopic('mental_curhat');
+    setTopic('mental_curhat');
+    setMood('need_support');
+    setIsAnonymous(true);
+    if (!authUser) {
+      onRequireAuth();
+      return;
+    }
+    window.setTimeout(() => {
+      textareaRef.current?.focus();
+    }, 50);
+  };
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault();
@@ -84,10 +113,12 @@ export function RecoveryTimelinePanel({
       topic,
       mood,
       milestoneLabel: milestoneLabel.trim() || undefined,
+      contentNote: contentNote.trim() || undefined,
       body: body.trim(),
     });
     setBody('');
     setMilestoneLabel('');
+    setContentNote('');
   };
 
   const handleReply = (e: FormEvent, postId: string) => {
@@ -120,46 +151,85 @@ export function RecoveryTimelinePanel({
       aria-labelledby="recovery-heading"
       className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-6"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {lang === 'id'
-              ? 'Ruang Aman Kronologis · VZ Health'
-              : 'Safe Chronological Peer Space · VZ Health'}
+              ? 'Ruang Aman Kronologis Fisik & Mental · VZ Health'
+              : 'Safe Chronological Physical & Mental Peer Space · VZ Health'}
           </p>
           <h2
             id="recovery-heading"
             className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white"
           >
             {lang === 'id'
-              ? 'Linimasa Komunitas Dukungan Pemulihan'
-              : 'Public Recovery & Wellness Support Timeline'}
+              ? 'Linimasa Pemulihan & Ruang Curhat Anonim'
+              : 'Recovery Timeline & Anonymous Mental Support Space'}
           </h2>
         </div>
 
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-x-auto">
-          {TOPICS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setFilterTopic(t)}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap transition-colors cursor-pointer ${
-                filterTopic === t
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              {t === 'all'
-                ? lang === 'id'
-                  ? 'Semua'
-                  : 'All'
-                : getRecoveryTopicLabel(t, lang)}
-            </button>
-          ))}
+        <button
+          type="button"
+          onClick={handleQuickAnonCurhat}
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors self-start lg:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <ShieldCheck className="w-4 h-4" />
+          <span>{lang === 'id' ? 'Mulai Curhat Anonim' : 'Start Anonymous Vent'}</span>
+        </button>
+      </div>
+
+      {/* Topic Filter Bar */}
+      <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-x-auto">
+        {TOPICS.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setFilterTopic(t)}
+            className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-colors cursor-pointer ${
+              filterTopic === t
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {t === 'all'
+              ? lang === 'id'
+                ? 'Semua'
+                : 'All'
+              : getRecoveryTopicLabel(t, lang)}
+          </button>
+        ))}
+      </div>
+
+      {/* Safe-Space Listening Guidelines & Quick Crisis Routing */}
+      <div className="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-300">
+        <p className="leading-relaxed">
+          <strong className="text-slate-900 dark:text-white">
+            {lang === 'id' ? 'Prinsip Ruang Aman: ' : 'Safe-Space Guidelines: '}
+          </strong>
+          {lang === 'id'
+            ? 'Dengarkan tanpa menghakimi, hindari memberi diagnosis medis, dan jaga privasi identitas. Jika sedang berada dalam krisis mendesak, segera hubungi konseling resmi 119 (ext. 8).'
+            : 'Listen without judgment, avoid clinical diagnoses, and protect privacy. If you are in urgent distress, contact official counseling at 119 (ext. 8) immediately.'}
+        </p>
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            href="/mental"
+            className="font-semibold text-sky-700 dark:text-sky-400 hover:underline whitespace-nowrap"
+          >
+            {lang === 'id' ? 'Latihan Napas' : 'Breathing Tools'}
+          </Link>
+          <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+            ·
+          </span>
+          <Link
+            href="/directory"
+            className="font-semibold text-rose-700 dark:text-rose-400 hover:underline whitespace-nowrap"
+          >
+            {lang === 'id' ? 'Bantuan Krisis' : 'Crisis Hotlines'}
+          </Link>
         </div>
       </div>
 
-      {/* Recovery Composer or Auth0 Login Prompt */}
+      {/* Recovery & Anonymous Curhat Composer */}
       {authUser ? (
         <form
           onSubmit={handleCreate}
@@ -188,7 +258,7 @@ export function RecoveryTimelinePanel({
                 htmlFor="rec-topic"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1"
               >
-                {lang === 'id' ? 'Fokus Pemulihan' : 'Recovery Focus'}
+                {lang === 'id' ? 'Topik Dukungan' : 'Support Topic'}
               </label>
               <select
                 id="rec-topic"
@@ -216,11 +286,13 @@ export function RecoveryTimelinePanel({
                 onChange={(e) => setMood(e.target.value as RecoveryMood)}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
               >
-                {(['improving', 'steady', 'need_support', 'milestone'] as RecoveryMood[]).map((m) => (
-                  <option key={m} value={m}>
-                    {getRecoveryMoodLabel(m, lang)}
-                  </option>
-                ))}
+                {(['improving', 'steady', 'need_support', 'milestone'] as RecoveryMood[]).map(
+                  (m) => (
+                    <option key={m} value={m}>
+                      {getRecoveryMoodLabel(m, lang)}
+                    </option>
+                  )
+                )}
               </select>
             </div>
             <div>
@@ -228,32 +300,56 @@ export function RecoveryTimelinePanel({
                 htmlFor="rec-milestone"
                 className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1"
               >
-                {lang === 'id' ? 'Penanda Hari / Progres' : 'Milestone Label'}
+                {lang === 'id' ? 'Penanda Progres (opsional)' : 'Milestone (optional)'}
               </label>
               <input
                 id="rec-milestone"
                 type="text"
                 value={milestoneLabel}
                 onChange={(e) => setMilestoneLabel(e.target.value)}
-                placeholder={lang === 'id' ? 'Mis. Hari ke-14 Rehab' : 'e.g. Day 14 Rehab'}
+                placeholder={lang === 'id' ? 'Mis. Hari ke-7 Tenang' : 'e.g. Day 7 Calm'}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
               />
             </div>
           </div>
 
           <div>
+            <label
+              htmlFor="rec-content-note"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1"
+            >
+              {lang === 'id'
+                ? 'Catatan Konten / Pemicu Ringan (opsional — menyamarkan cerita sampai pembaca klik buka)'
+                : 'Optional Content Note (hides story behind a reveal button for readers)'}
+            </label>
+            <input
+              id="rec-content-note"
+              type="text"
+              value={contentNote}
+              onChange={(e) => setContentNote(e.target.value)}
+              placeholder={
+                lang === 'id'
+                  ? 'Mis. Membahas burnout kerja, kecemasan malam, atau kelelahan emosional'
+                  : 'e.g. Discusses work burnout, nighttime anxiety, or emotional exhaustion'
+              }
+              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
+            />
+          </div>
+
+          <div>
             <label htmlFor="rec-body" className="sr-only">
-              {lang === 'id' ? 'Tulis catatan pemulihan atau dukungan' : 'Write your recovery update'}
+              {lang === 'id' ? 'Tulis catatan pemulihan atau curhat' : 'Write your reflection'}
             </label>
             <textarea
+              ref={textareaRef}
               id="rec-body"
               rows={3}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={
                 lang === 'id'
-                  ? 'Ceritakan langkah kecil pemulihan Anda hari ini — baik pemulihan cedera, kesehatan mental, bebas kebiasaan buruk, atau sekadar butuh semangat...'
-                  : 'Share a recovery milestone, daily step forward, or let peers know what kind of encouragement helps today...'
+                  ? 'Ceritakan perasaan, kelelahan pikiran, atau langkah kecil pemulihan fisik-mental Anda hari ini...'
+                  : 'Share what is on your mind, emotional strain, or a small step in physical or mental recovery today...'
               }
               className="w-full px-3 py-2.5 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
             />
@@ -269,8 +365,8 @@ export function RecoveryTimelinePanel({
               />
               <span>
                 {lang === 'id'
-                  ? 'Kirim sebagai Anonim (privasi nama terjaga)'
-                  : 'Post anonymously (hide display name)'}
+                  ? 'Kirim sebagai Anonim (nama akun disembunyikan dari publik)'
+                  : 'Post anonymously (account display name hidden publicly)'}
               </span>
             </label>
 
@@ -279,7 +375,7 @@ export function RecoveryTimelinePanel({
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition-colors whitespace-nowrap cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{lang === 'id' ? 'Bagikan ke Linimasa Pemulihan' : 'Share to Recovery Timeline'}</span>
+              <span>{lang === 'id' ? 'Bagikan ke Linimasa' : 'Share to Timeline'}</span>
             </button>
           </div>
 
@@ -294,13 +390,13 @@ export function RecoveryTimelinePanel({
           <div className="space-y-1">
             <p className="text-sm font-semibold text-slate-900 dark:text-white">
               {lang === 'id'
-                ? 'Masuk untuk berbagi cerita pemulihan atau mengirim dukungan'
-                : 'Sign in to share recovery updates or send support'}
+                ? 'Masuk Akun VZ untuk mengirim curhat anonim atau memberi dukungan'
+                : 'Sign in with VZ Account to share anonymously or send support'}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {lang === 'id'
-                ? 'Anda tetap dapat memilih tampil sebagai Anonim setelah masuk melalui Akun VZ di health.vz.gay.'
-                : 'You can still choose to post anonymously after signing in with your VZ Account on health.vz.gay.'}
+                ? 'Setelah masuk, Anda bebas memilih tampil sebagai Anonim dengan catatan konten opsional demi ruang curhat yang tetap aman.'
+                : 'After signing in, you can choose Anonymous mode with optional content notes to keep peer support safe.'}
             </p>
           </div>
           <button
@@ -314,28 +410,29 @@ export function RecoveryTimelinePanel({
         </div>
       )}
 
-      {/* Recovery Feed or Production Empty State */}
+      {/* Recovery & Mental Support Feed */}
       {visiblePosts.length === 0 ? (
         <div className="py-10 text-center space-y-2.5">
           <p className="text-sm font-semibold text-slate-900 dark:text-white">
             {posts.length === 0
               ? lang === 'id'
-                ? 'Belum ada catatan di linimasa dukungan pemulihan.'
-                : 'No posts on the recovery support timeline yet.'
+                ? 'Belum ada catatan di linimasa dukungan pemulihan & ruang curhat.'
+                : 'No posts on the recovery & mental support timeline yet.'
               : lang === 'id'
-                ? 'Belum ada kiriman pada topik pemulihan ini.'
-                : 'No posts in this recovery topic yet.'}
+                ? 'Belum ada kiriman pada topik dukungan ini.'
+                : 'No posts in this support topic yet.'}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {lang === 'id'
-              ? 'Mulai percakapan yang hangat — bagikan langkah kecil pemulihan fisik, mental, atau kebiasaan sehat Anda.'
-              : 'Start a warm conversation — share a small step in physical rehab, mental wellness, or healthy habits.'}
+              ? 'Mulai percakapan yang hangat — bagikan cerita curhat anonim, progres meredakan burnout, atau langkah pemulihan fisik Anda.'
+              : 'Start a warm conversation — share an anonymous reflection, burnout recovery step, or physical rehab milestone.'}
           </p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
           {visiblePosts.map((post) => {
             const reacted = post.myReactions ?? [];
+            const isHiddenByNote = Boolean(post.contentNote) && !revealedIds[post.id];
             return (
               <article key={post.id} className="py-5 first:pt-1 last:pb-1 space-y-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -359,9 +456,30 @@ export function RecoveryTimelinePanel({
                   )}
                 </div>
 
-                <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
-                  {post.body}
-                </p>
+                {isHiddenByNote ? (
+                  <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      <strong className="text-slate-900 dark:text-white">
+                        {lang === 'id' ? 'Catatan Konten: ' : 'Content Note: '}
+                      </strong>
+                      {post.contentNote}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedIds((prev) => ({ ...prev, [post.id]: true }))
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap self-start sm:self-auto cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{lang === 'id' ? 'Tampilkan Cerita' : 'Reveal Story'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                    {post.body}
+                  </p>
+                )}
 
                 <div className="flex flex-wrap items-center gap-4 text-xs">
                   <button
@@ -429,7 +547,9 @@ export function RecoveryTimelinePanel({
                         className="p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 text-xs space-y-1"
                       >
                         <p className="text-slate-500 dark:text-slate-400">
-                          <strong className="text-slate-900 dark:text-white">{reply.authorName}</strong>
+                          <strong className="text-slate-900 dark:text-white">
+                            {reply.authorName}
+                          </strong>
                           <span aria-hidden="true"> · </span>
                           <span>{formatRelativeTime(reply.createdAt, lang)}</span>
                         </p>

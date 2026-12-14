@@ -31,13 +31,23 @@ export function HealthRssPanel({
 
   const liveSourcesCount = payload.sources.filter((s) => s.status === 'live').length;
 
+  const isMentalHealthArticle = (item: HealthFeedsPayload['items'][number]): boolean => {
+    if (item.scope === 'mental_health') return true;
+    const text = `${item.title} ${item.summary} ${item.category}`.toLowerCase();
+    return /\b(mental|jiwa|psikolog|psikiatr|stres|stress|depres|cemas|anxiety|burnout|tidur|sleep|healing119|wellbeing|well-being)\b/.test(
+      text
+    );
+  };
+
   const filteredItems = payload.items.filter((item) => {
     const matchScope =
       scope === 'all'
         ? true
         : scope === 'saved'
           ? savedIds.includes(item.id)
-          : item.scope === scope;
+          : scope === 'mental_health'
+            ? isMentalHealthArticle(item)
+            : item.scope === scope;
     const q = query.trim().toLowerCase();
     const matchQuery =
       !q ||
@@ -57,8 +67,8 @@ export function HealthRssPanel({
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {lang === 'id'
-              ? 'Agregasi RSS Resmi Anti-SSRF · Kemenkes RI, WHO, NIH MedlinePlus & CDC'
-              : 'SSRF-Safe Official RSS Aggregator · Kemenkes RI, WHO, NIH MedlinePlus & CDC'}
+              ? 'Berita Kesehatan Fisik & Jiwa Resmi · Kemenkes RI, WHO, NIMH, NIH & CDC'
+              : 'Official Physical & Mental Health Bulletins · Kemenkes RI, WHO, NIMH, NIH & CDC'}
             <span aria-hidden="true"> · </span>
             <span className="font-mono tabular-nums">
               {liveSourcesCount}/{payload.sources.length}{' '}
@@ -70,8 +80,8 @@ export function HealthRssPanel({
             className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white"
           >
             {lang === 'id'
-              ? 'Portal Berita & Buletin Kesehatan Resmi'
-              : 'Official Health Bulletins & Medical RSS Feed'}
+              ? 'Portal Berita & Buletin Kesehatan Fisik & Jiwa'
+              : 'Official Physical & Mental Health Bulletins'}
           </h2>
         </div>
 
@@ -82,7 +92,7 @@ export function HealthRssPanel({
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors self-start sm:self-auto whitespace-nowrap cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          <span>{lang === 'id' ? 'Muat Ulang RSS' : 'Refresh RSS'}</span>
+          <span>{lang === 'id' ? 'Muat Ulang Berita' : 'Refresh Bulletins'}</span>
         </button>
       </div>
 
@@ -100,8 +110,8 @@ export function HealthRssPanel({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'id'
-                ? 'Cari artikel Kemenkes, WHO, gizi, tidur, atau rehabilitasi...'
-                : 'Search Kemenkes, WHO, nutrition, sleep, or recovery articles...'
+                ? 'Cari artikel Kemenkes, WHO, kesehatan jiwa, stres, tidur, atau gizi...'
+                : 'Search Kemenkes, WHO, mental health, stress, sleep, or nutrition...'
             }
             className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"
           />
@@ -110,6 +120,7 @@ export function HealthRssPanel({
         <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 overflow-x-auto">
           {[
             { id: 'all', idLabel: 'Semua', enLabel: 'All' },
+            { id: 'mental_health', idLabel: 'Kesehatan Jiwa', enLabel: 'Mental Health' },
             { id: 'national_gov', idLabel: 'Kemenkes & Nasional', enLabel: 'National Gov' },
             { id: 'global_authority', idLabel: 'WHO & CDC', enLabel: 'WHO & CDC' },
             { id: 'medical_research', idLabel: 'MedlinePlus NIH', enLabel: 'NIH Medical' },

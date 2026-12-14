@@ -35,13 +35,13 @@ export function RecoveryPageClient() {
         breadcrumbLabel={lang === 'id' ? 'Pemulihan' : 'Recovery'}
         title={
           lang === 'id'
-            ? 'Linimasa Komunitas Pemulihan VZ Health'
-            : 'VZ Health Peer Recovery Timeline'
+            ? 'Linimasa Pemulihan & Ruang Curhat Anonim'
+            : 'Peer Recovery & Anonymous Curhat Timeline'
         }
         description={
           lang === 'id'
-            ? 'Ruang aman kronologis untuk membaca dan berbagi progres pemulihan cedera, kesehatan mental, dan kebiasaan sehat dengan opsi anonim.'
-            : 'Supportive chronological timeline for injury rehab, mental wellness, and healthy habit updates with optional anonymous posting.'
+            ? 'Ruang aman tanpa stigma untuk berbagi cerita pemulihan fisik, kecemasan, burnout, dan curhat kesehatan mental dengan opsi anonim.'
+            : 'Stigma-free community timeline for physical recovery, anxiety, burnout, and mental health peer listening with anonymous posting.'
         }
       />
 

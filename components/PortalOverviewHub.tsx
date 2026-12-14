@@ -43,6 +43,8 @@ export function PortalOverviewHub({
     connectors,
     recoveryPosts,
     checkins,
+    mentalScreenings,
+    mindfulnessSessions,
   } = useVzWorkspace();
 
   useEffect(() => {
@@ -68,6 +70,7 @@ export function PortalOverviewHub({
   const totalWorkoutCalories = workouts.reduce((s, w) => s + w.caloriesKcal, 0);
   const connectedCount = connectors.filter((c) => c.connected).length;
   const latestCheckin = checkins[0];
+  const totalMentalSessions = mindfulnessSessions.length + mentalScreenings.length;
 
   const accentTextClass =
     portal === 'fit'
@@ -99,7 +102,13 @@ export function PortalOverviewHub({
             <p className={`text-xs font-semibold ${accentTextClass}`}>
               <span>{portal === 'fit' ? 'Ekosistem vz.gay · fit.vz.gay' : 'Ekosistem vz.gay · health.vz.gay'}</span>
               <span aria-hidden="true"> · </span>
-              <span>AES-256-GCM Encrypted</span>
+              <span>
+                {portal === 'fit'
+                  ? 'AES-256-GCM Encrypted'
+                  : lang === 'id'
+                    ? 'Kesehatan Fisik & Mental'
+                    : 'Physical & Mental Wellness'}
+              </span>
             </p>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-slate-900 dark:text-white leading-[1.12] text-balance">
@@ -108,8 +117,8 @@ export function PortalOverviewHub({
                   ? 'Pantau BMI, Latihan Harian, dan Kesiapan Udara dalam Satu Hub Terpadu'
                   : 'Track BMI, Daily Workouts, and Outdoor Air Readiness in One Unified Hub'
                 : lang === 'id'
-                  ? 'Berita Kesehatan Resmi Terverifikasi dan Ruang Pemulihan yang Aman'
-                  : 'Verified Official Health Bulletins and a Supportive Peer Recovery Space'}
+                  ? 'Kesehatan Fisik & Mental Terpadu, Berita Resmi, dan Ruang Aman Pemulihan'
+                  : 'Holistic Physical & Mental Health, Verified News, and Safe Recovery Space'}
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
@@ -118,14 +127,14 @@ export function PortalOverviewHub({
                   ? 'Setiap modul VZ Fit dipisahkan per halaman agar ringan dan cepat: kalkulator IMT standar Kemenkes Asia-Pasifik (terbuka untuk tamu dengan simpanan lokal perangkat), log workout MET, impor rute .gpx, nutrisi Nusantara, hingga linimasa komunitas olahraga.'
                   : 'Each VZ Fit module lives on its own lightweight page: Asia-Pacific/Kemenkes BMI calculator (open to guests with local device storage), MET workout logs, .gpx route imports, Nusantara nutrition, and an open sports community timeline.'
                 : lang === 'id'
-                  ? 'Setiap layanan VZ Health disusun terpisah per halaman: agregasi RSS resmi Kemenkes RI, WHO, NIH, dan CDC, linimasa komunitas dukungan pemulihan beropsi anonim, check-in harian pribadi, serta direktori kegawatdaruratan.'
-                  : 'Each VZ Health service is organized into focused pages: verified Kemenkes RI, WHO, NIH, and CDC RSS feeds, an anonymous-friendly recovery support timeline, personal daily check-ins, and an emergency hotline directory.'}
+                  ? 'VZ Health merangkum dukungan kesehatan fisik dan jiwa dalam halaman yang ringan: latihan napas terpandu & Grounding 5-4-3-2-1, skrining mandiri PHQ-9 & GAD-7 (non-diagnostik, bebas untuk tamu), check-in harian & jurnal emosi, ruang curhat anonim, buletin RSS Kemenkes/WHO/NIMH, serta direktori krisis psikologis & medis.'
+                  : 'VZ Health unites physical and mental wellness across focused pages: guided breathing & 5-4-3-2-1 grounding, non-diagnostic PHQ-9 & GAD-7 self-screenings (open to guests), daily check-in & emotion journal, anonymous curhat space, Kemenkes/WHO/NIMH RSS feeds, and crisis & medical directories.'}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
-              href={portal === 'fit' ? '/bmi' : '/feeds'}
+              href={portal === 'fit' ? '/bmi' : '/mental'}
               className={`inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${primaryBtnClass}`}
             >
               <span>
@@ -134,14 +143,14 @@ export function PortalOverviewHub({
                     ? 'Hitung BMI / IMT'
                     : 'Calculate BMI / IMT'
                   : lang === 'id'
-                    ? 'Baca Berita RSS Resmi'
-                    : 'Browse Health RSS'}
+                    ? 'Buka Ruang Kesehatan Mental'
+                    : 'Open Mental Wellness Hub'}
               </span>
               <ArrowRight className="w-4 h-4" />
             </Link>
 
             <Link
-              href={portal === 'fit' ? '/workouts' : '/recovery'}
+              href={portal === 'fit' ? '/workouts' : '/checkin'}
               className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
               <span>
@@ -150,8 +159,8 @@ export function PortalOverviewHub({
                     ? 'Buka Log Latihan'
                     : 'Open Workout Log'
                   : lang === 'id'
-                    ? 'Masuk Linimasa Pemulihan'
-                    : 'Open Recovery Timeline'}
+                    ? 'Check-in & Jurnal Emosi'
+                    : 'Check-in & Emotion Journal'}
               </span>
             </Link>
           </div>
@@ -163,7 +172,7 @@ export function PortalOverviewHub({
             alt={
               portal === 'fit'
                 ? 'Pelari pagi di lintasan taman kota tropis untuk VZ Fit'
-                : 'Ruang pemulihan tenang bercahaya matahari pagi untuk VZ Health'
+                : 'Ruang pemulihan tenang bercahaya matahari pagi untuk kesehatan fisik dan mental VZ Health'
             }
             fill
             priority
@@ -182,8 +191,8 @@ export function PortalOverviewHub({
                     ? 'Pemantauan kebugaran presisi dengan kesiapan udara real-time.'
                     : 'Precision fitness monitoring with live environmental air readiness.'
                   : lang === 'id'
-                    ? 'Informasi medis kredibel & dukungan pemulihan tanpa stigma.'
-                    : 'Credible medical bulletins & stigma-free peer recovery support.'}
+                    ? 'Dukungan kesehatan fisik & mental tanpa stigma, aman dipakai tamu.'
+                    : 'Stigma-free physical & mental wellness tools, ready for guests.'}
               </p>
             </div>
           </div>
@@ -272,33 +281,22 @@ export function PortalOverviewHub({
         ) : (
           <>
             <Link
-              href="/feeds"
+              href="/mental"
               className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-colors ${cardHoverBorderClass}`}
             >
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'id' ? 'Buletin RSS Resmi' : 'Official RSS Bulletins'}
+                {lang === 'id' ? 'Ruang Kesehatan Mental' : 'Mental Wellness Hub'}
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-                {activeFeeds ? activeFeeds.items.length : '—'}
+              <p className="mt-1 font-mono text-2xl font-bold text-sky-700 dark:text-sky-400 tabular-nums">
+                {totalMentalSessions}
+                <span className="text-xs font-normal text-slate-500 ml-1">
+                  {lang === 'id' ? 'sesi' : 'logs'}
+                </span>
               </p>
-              <p className="mt-0.5 text-xs text-sky-700 dark:text-sky-400 font-medium">
-                {activeFeeds ? activeFeeds.sources.length : 5}{' '}
-                {lang === 'id' ? 'otoritas medis' : 'medical sources'}
-              </p>
-            </Link>
-
-            <Link
-              href="/recovery"
-              className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-colors ${cardHoverBorderClass}`}
-            >
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'id' ? 'Kiriman Pemulihan' : 'Recovery Posts'}
-              </p>
-              <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-                {recoveryPosts.length}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'id' ? 'Linimasa terbuka · /recovery' : 'Open timeline · /recovery'}
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                {mindfulnessSessions.length}{' '}
+                {lang === 'id' ? 'relaksasi' : 'calm'} · {mentalScreenings.length}{' '}
+                {lang === 'id' ? 'skrining' : 'screenings'}
               </p>
             </Link>
 
@@ -307,36 +305,57 @@ export function PortalOverviewHub({
               className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-colors ${cardHoverBorderClass}`}
             >
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'id' ? 'Tidur & Nadi Terakhir' : 'Latest Sleep & HR'}
+                {lang === 'id' ? 'Check-in & Suasana Hati' : 'Check-in & Mood'}
               </p>
               <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-                {latestCheckin ? `${latestCheckin.sleepHours}j` : '—'}
+                {latestCheckin
+                  ? `${latestCheckin.sleepHours}${lang === 'id' ? 'j' : 'h'} · ${latestCheckin.moodScore}/5`
+                  : '—'}
               </p>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                 {latestCheckin
-                  ? `${latestCheckin.restingHrBpm} bpm · ${latestCheckin.waterGlasses} gelas`
+                  ? `${latestCheckin.restingHrBpm} bpm · ${latestCheckin.waterGlasses} ${lang === 'id' ? 'gelas' : 'cups'}`
                   : lang === 'id'
                     ? 'Belum dicatat · /checkin'
                     : 'Not logged · /checkin'}
               </p>
             </Link>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+            <Link
+              href="/recovery"
+              className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-colors ${cardHoverBorderClass}`}
+            >
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'id' ? 'Indeks Udara Pernapasan' : 'Respiratory Air Index'}
+                {lang === 'id' ? 'Pemulihan & Curhat' : 'Recovery & Curhat'}
               </p>
-              <p className="mt-1 font-mono text-2xl font-bold text-sky-700 dark:text-sky-400 tabular-nums">
-                AQI {activeEnv.airQuality.usAqi}
+              <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+                {recoveryPosts.length}
               </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                PM2.5 {activeEnv.airQuality.pm25} µg/m³ · {activeEnv.cityName}
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {lang === 'id' ? 'Ruang aman anonim · /recovery' : 'Anonymous space · /recovery'}
               </p>
-            </div>
+            </Link>
+
+            <Link
+              href="/feeds"
+              className={`rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 transition-colors ${cardHoverBorderClass}`}
+            >
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {lang === 'id' ? 'Buletin Fisik & Jiwa' : 'Physical & Mental RSS'}
+              </p>
+              <p className="mt-1 font-mono text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+                {activeFeeds ? activeFeeds.items.length : '—'}
+              </p>
+              <p className="mt-0.5 text-xs text-sky-700 dark:text-sky-400 font-medium">
+                {activeFeeds ? activeFeeds.sources.length : 6}{' '}
+                {lang === 'id' ? 'otoritas resmi' : 'official sources'}
+              </p>
+            </Link>
           </>
         )}
       </section>
 
-      {/* Four Pillar Module Directory (Inspired directly by green.vz.gay "Empat Pilar Layanan") */}
+      {/* Core Module Pillars Directory */}
       <section aria-labelledby="pillars-heading" className="space-y-5">
         <div className="space-y-1.5">
           <h2
@@ -348,40 +367,56 @@ export function PortalOverviewHub({
                 ? 'Empat Pilar Layanan VZ Fit'
                 : 'Four Core Pillars of VZ Fit'
               : lang === 'id'
-                ? 'Empat Pilar Layanan VZ Health'
-                : 'Four Core Pillars of VZ Health'}
+                ? 'Lima Pilar Layanan VZ Health'
+                : 'Five Core Pillars of VZ Health'}
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
-            {lang === 'id'
-              ? 'Setiap modul dimuat secara terpisah (lazy load) pada halamannya sendiri agar navigasi tetap ringan dan responsif.'
-              : 'Each module is code-split and lazy-loaded on its dedicated route for fast, lightweight browsing.'}
+            {portal === 'fit'
+              ? lang === 'id'
+                ? 'Setiap modul dimuat secara terpisah pada halamannya sendiri agar navigasi tetap ringan dan responsif.'
+                : 'Each module is split onto its dedicated route for fast, lightweight browsing.'
+              : lang === 'id'
+                ? 'Menyatukan kesehatan mental (relaksasi napas, skrining PHQ-9/GAD-7, jurnal emosi, curhat anonim) dengan kesehatan fisik dan darurat medis.'
+                : 'Uniting mental health (guided breathing, PHQ-9/GAD-7 screeners, emotion journal, anonymous curhat) with physical wellness and crisis directories.'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {moduleRoutes.map((route) => (
-            <Link
-              key={route.id}
-              href={route.path}
-              className={`group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4 transition-colors ${cardHoverBorderClass}`}
-            >
-              <div className="space-y-2">
-                <p className={`font-mono text-xs font-semibold ${accentTextClass}`}>
-                  {route.path}
-                </p>
-                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
-                  {lang === 'id' ? route.titleId : route.titleEn}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {lang === 'id' ? route.descId : route.descEn}
-                </p>
-              </div>
-              <div className={`inline-flex items-center gap-1.5 text-xs font-semibold ${accentTextClass}`}>
-                <span>{lang === 'id' ? 'Buka Modul' : 'Open Module'}</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-              </div>
-            </Link>
-          ))}
+          {moduleRoutes.map((route, idx) => {
+            const isFeaturedMental = portal === 'health' && idx === 0 && route.path === '/mental';
+            return (
+              <Link
+                key={route.id}
+                href={route.path}
+                className={`group rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4 transition-colors ${cardHoverBorderClass} ${
+                  isFeaturedMental ? 'md:col-span-2 md:flex-row md:items-center' : ''
+                }`}
+              >
+                <div className="space-y-2 max-w-3xl">
+                  <p className={`font-mono text-xs font-semibold ${accentTextClass}`}>
+                    {route.path}
+                    {isFeaturedMental
+                      ? lang === 'id'
+                        ? ' · Baru · Terbuka untuk Tamu'
+                        : ' · New · Open to Guests'
+                      : ''}
+                  </p>
+                  <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                    {lang === 'id' ? route.titleId : route.titleEn}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {lang === 'id' ? route.descId : route.descEn}
+                  </p>
+                </div>
+                <div
+                  className={`inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 whitespace-nowrap ${accentTextClass}`}
+                >
+                  <span>{lang === 'id' ? 'Buka Modul' : 'Open Module'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -443,13 +478,15 @@ export function PortalOverviewHub({
           <div className="flex flex-wrap items-end justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
               <p className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                health.vz.gay/feeds · Kemenkes · WHO · NIH · CDC
+                health.vz.gay/feeds · Kemenkes · WHO · NIMH · NIH · CDC
               </p>
               <h2
                 id="health-spotlight-heading"
                 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white"
               >
-                {lang === 'id' ? 'Sorotan Berita Kesehatan Terbaru' : 'Latest Official Health Headlines'}
+                {lang === 'id'
+                  ? 'Sorotan Berita Kesehatan Fisik & Jiwa Terbaru'
+                  : 'Latest Physical & Mental Health Headlines'}
               </h2>
             </div>
             <Link
@@ -492,8 +529,8 @@ export function PortalOverviewHub({
           ) : (
             <p className="text-sm text-slate-500 dark:text-slate-400">
               {lang === 'id'
-                ? 'Buka halaman Berita RSS untuk memuat buletin resmi terbaru dari Kemenkes RI, WHO, NIH, dan CDC.'
-                : 'Open the Health RSS page to browse official bulletins from Kemenkes RI, WHO, NIH, and CDC.'}
+                ? 'Buka halaman Berita RSS untuk memuat buletin kesehatan fisik dan jiwa terbaru dari Kemenkes RI, WHO, NIMH, NIH, dan CDC.'
+                : 'Open the Health RSS page to browse official physical and mental health bulletins from Kemenkes RI, WHO, NIMH, NIH, and CDC.'}
             </p>
           )}
         </section>

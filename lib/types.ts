@@ -175,7 +175,11 @@ export interface EnvironmentReadinessData {
   hourlyAqi: Array<{ hour: string; aqi: number; tempC: number }>;
 }
 
-export type HealthFeedScope = 'national_gov' | 'global_authority' | 'medical_research';
+export type HealthFeedScope =
+  | 'national_gov'
+  | 'global_authority'
+  | 'medical_research'
+  | 'mental_health';
 
 export interface HealthFeedItem {
   id: string;
@@ -226,8 +230,10 @@ export interface SportsTimelinePost {
 }
 
 export type RecoveryTopic =
-  | 'injury_rehab'
+  | 'mental_curhat'
+  | 'anxiety_burnout'
   | 'mental_wellness'
+  | 'injury_rehab'
   | 'post_illness'
   | 'healthy_habits'
   | 'general_support';
@@ -241,6 +247,7 @@ export interface RecoveryTimelinePost {
   topic: RecoveryTopic;
   mood: RecoveryMood;
   milestoneLabel?: string;
+  contentNote?: string;
   body: string;
   createdAt: string;
   encouragements: {
@@ -251,6 +258,25 @@ export interface RecoveryTimelinePost {
   myReactions?: Array<'semangat' | 'peluk' | 'bangga'>;
   replies: TimelineReply[];
 }
+
+export type EmotionTagId =
+  | 'calm'
+  | 'grateful'
+  | 'focused'
+  | 'hopeful'
+  | 'tired'
+  | 'anxious'
+  | 'stressed'
+  | 'overwhelmed';
+
+export type StressTriggerId =
+  | 'work_study'
+  | 'finances'
+  | 'relationships'
+  | 'poor_sleep'
+  | 'social_media'
+  | 'physical_health'
+  | 'other';
 
 export interface DailyWellnessCheckin {
   id: string;
@@ -266,5 +292,63 @@ export interface DailyWellnessCheckin {
     screenFreeWindDown: boolean;
     sunlightWalk: boolean;
   };
+  emotions?: EmotionTagId[];
+  stressTriggers?: StressTriggerId[];
+  affirmation?: string;
+  mentalCareChecklist?: {
+    breathingOrMeditation: boolean;
+    socialConnection: boolean;
+    digitalBoundary: boolean;
+    adequateRest: boolean;
+  };
   note: string;
 }
+
+export type MentalScreeningInstrument = 'phq9' | 'gad7';
+
+export type MentalSeverityBand =
+  | 'minimal'
+  | 'mild'
+  | 'moderate'
+  | 'moderately_severe'
+  | 'severe';
+
+export interface MentalScreeningRecord {
+  id: string;
+  instrument: MentalScreeningInstrument;
+  completedAt: string;
+  answers: number[];
+  totalScore: number;
+  maxScore: number;
+  severity: MentalSeverityBand;
+  crisisFlag: boolean;
+}
+
+export type MindfulnessExerciseKind =
+  | 'box_4444'
+  | 'relax_478'
+  | 'resonance_46'
+  | 'grounding_54321';
+
+export interface MindfulnessSessionLog {
+  id: string;
+  kind: MindfulnessExerciseKind;
+  completedAt: string;
+  durationSec: number;
+  cyclesCompleted: number;
+}
+
+export interface OfficialHotlineItem {
+  id: string;
+  category: 'psychological' | 'medical';
+  nameId: string;
+  nameEn: string;
+  phone: string;
+  telHref?: string;
+  hoursId: string;
+  hoursEn: string;
+  descId: string;
+  descEn: string;
+  url: string;
+}
+

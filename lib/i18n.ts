@@ -26,8 +26,10 @@ export function getWorkoutCategoryLabel(cat: WorkoutCategory, lang: Language): s
 
 export function getRecoveryTopicLabel(topic: RecoveryTopic, lang: Language): string {
   const map: Record<RecoveryTopic, { id: string; en: string }> = {
-    injury_rehab: { id: 'Pemulihan Cedera', en: 'Injury Rehab' },
+    mental_curhat: { id: 'Ruang Curhat Mental', en: 'Mental Vent Space' },
+    anxiety_burnout: { id: 'Kecemasan & Burnout', en: 'Anxiety & Burnout' },
     mental_wellness: { id: 'Kesehatan Mental', en: 'Mental Wellness' },
+    injury_rehab: { id: 'Pemulihan Cedera', en: 'Injury Rehab' },
     post_illness: { id: 'Pasca-Sakit', en: 'Post-Illness' },
     healthy_habits: { id: 'Kebiasaan Sehat', en: 'Healthy Habits' },
     general_support: { id: 'Dukungan Umum', en: 'General Support' },

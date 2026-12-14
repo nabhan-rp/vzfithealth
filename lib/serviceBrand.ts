@@ -10,6 +10,7 @@ export type SeoPageKey =
   | 'connectors'
   | 'community'
   | 'feeds'
+  | 'mental'
   | 'recovery'
   | 'checkin'
   | 'directory'
@@ -81,27 +82,28 @@ export const PORTAL_BRANDS: Record<PortalHost, PortalBrandMeta> = {
     service: 'health',
     brandName: 'VZ Health',
     shortName: 'VZ Health',
-    taglineId: 'Portal Berita RSS Kesehatan Resmi & Linimasa Dukungan Pemulihan',
-    taglineEn: 'Official Health RSS Aggregator & Recovery Support Timeline',
-    pageTitle: 'VZ Health — Portal RSS Kesehatan & Pemulihan | health.vz.gay',
+    taglineId: 'Kesehatan Fisik & Mental Terpadu, RSS Resmi & Ruang Pemulihan',
+    taglineEn: 'Holistic Physical & Mental Health, Official RSS & Recovery Space',
+    pageTitle: 'VZ Health — Kesehatan Fisik, Mental & Pemulihan',
     seoDescription:
-      'Agregasi berita RSS kesehatan resmi dari Kemenkes RI, WHO, NIH MedlinePlus, dan CDC dipadukan dengan linimasa komunitas dukungan pemulihan publik serta check-in harian di health.vz.gay.',
+      'Platform kesehatan fisik dan mental terpadu: latihan napas, skrining PHQ-9/GAD-7, jurnal emosi, berita RSS resmi, dan ruang pemulihan di health.vz.gay.',
     canonicalUrl: 'https://health.vz.gay/',
     alternateHost: FIT_HOST,
     alternateName: 'VZ Fit',
     accentHex: '#0284C7',
     themeColorDark: '#0B1220',
     ogImagePath: '/api/og?portal=health&page=overview',
-    ogImageAlt: 'VZ Health — Portal Berita RSS Kesehatan Resmi & Linimasa Pemulihan (health.vz.gay)',
+    ogImageAlt: 'VZ Health — Kesehatan Fisik & Mental Terpadu (health.vz.gay)',
     schemaCategory: 'HealthApplication',
     keywords: [
       'VZ Health',
       'health.vz.gay',
+      'kesehatan mental Indonesia',
+      'skrining PHQ-9 GAD-7',
+      'latihan pernapasan 4-7-8',
       'RSS Kemenkes RI',
-      'berita kesehatan resmi WHO',
-      'komunitas pemulihan',
-      'dukungan kesehatan mental',
-      'check-in kebugaran',
+      'komunitas pemulihan anonim',
+      'healing119',
       'vz.gay',
     ],
   },
@@ -162,51 +164,68 @@ const PAGE_SEO_CATALOG: Record<string, PageSeoEntry> = {
     key: 'overview',
     portal: 'health',
     path: '/',
-    title: 'VZ Health — Portal RSS Kesehatan & Pemulihan | health.vz.gay',
-    ogHeadline: 'Agregator Berita RSS Kesehatan Resmi & Linimasa Dukungan Pemulihan',
+    title: 'VZ Health — Kesehatan Fisik, Mental & Pemulihan',
+    ogHeadline: 'Kesehatan Fisik & Mental Terpadu, Skrining Mandiri & Ruang Pemulihan',
     description:
-      'Agregasi berita RSS kesehatan resmi dari Kemenkes RI, WHO, NIH, dan CDC dipadukan dengan linimasa komunitas pemulihan publik di health.vz.gay.',
+      'Platform kesehatan fisik dan mental terpadu: latihan napas, skrining PHQ-9/GAD-7, jurnal emosi, berita RSS resmi, dan ruang pemulihan di health.vz.gay.',
     keywords: PORTAL_BRANDS[HEALTH_HOST].keywords,
+  },
+  'health:mental': {
+    key: 'mental',
+    portal: 'health',
+    path: '/mental',
+    title: 'Ruang Kesehatan Mental, PHQ-9 & Relaksasi | VZ Health',
+    ogHeadline: 'Latihan Napas 4-7-8, Grounding 5-4-3-2-1 & Skrining PHQ-9 / GAD-7',
+    description:
+      'Latihan pernapasan 4-7-8 & Box Breathing, grounding 5-4-3-2-1, serta skrining mandiri PHQ-9 dan GAD-7 non-diagnostik di health.vz.gay.',
+    keywords: [
+      'kesehatan mental',
+      'skrining PHQ-9',
+      'skrining GAD-7',
+      'latihan pernapasan 4-7-8',
+      'grounding 5-4-3-2-1',
+      'health.vz.gay',
+    ],
   },
   'health:feeds': {
     key: 'feeds',
     portal: 'health',
     path: '/feeds',
-    title: 'Berita RSS Kesehatan Resmi Kemenkes & WHO | VZ Health',
-    ogHeadline: 'Umpan Berita RSS Kesehatan Resmi Kemenkes RI, WHO, NIH & CDC',
+    title: 'Berita RSS Kesehatan Fisik & Jiwa Resmi | VZ Health',
+    ogHeadline: 'Umpan Berita RSS Kesehatan Fisik & Jiwa Kemenkes, WHO, NIMH & CDC',
     description:
-      'Baca buletin kesehatan masyarakat terverifikasi langsung dari Kementerian Kesehatan RI (Sehat Negeriku), Antara, WHO, NIH, dan CDC di health.vz.gay.',
-    keywords: ['RSS Kemenkes RI', 'berita kesehatan WHO', 'Sehat Negeriku', 'health.vz.gay'],
+      'Baca buletin kesehatan fisik dan jiwa terverifikasi langsung dari Kementerian Kesehatan RI, Antara, WHO, NIMH, NIH MedlinePlus, dan CDC di health.vz.gay.',
+    keywords: ['RSS Kemenkes RI', 'berita kesehatan jiwa', 'WHO NIMH', 'health.vz.gay'],
   },
   'health:recovery': {
     key: 'recovery',
     portal: 'health',
     path: '/recovery',
-    title: 'Linimasa Komunitas Dukungan Pemulihan | VZ Health',
-    ogHeadline: 'Linimasa Dukungan Pemulihan & Kesehatan Mental Terbuka',
+    title: 'Linimasa Pemulihan & Ruang Curhat Anonim | VZ Health',
+    ogHeadline: 'Ruang Curhat Anonim & Dukungan Pemulihan Fisik-Mental Terbuka',
     description:
-      'Ruang aman kronologis untuk berbagi progres rehabilitasi cedera, pemulihan pasca-sakit, dan kesehatan mental dengan opsi kirim anonim di health.vz.gay.',
-    keywords: ['komunitas pemulihan', 'dukungan kesehatan mental', 'rehabilitasi cedera', 'health.vz.gay'],
+      'Ruang aman kronologis untuk berbagi pemulihan cedera, kecemasan, burnout, dan curhat kesehatan mental dengan opsi anonim & catatan sensitif di health.vz.gay.',
+    keywords: ['ruang curhat anonim', 'komunitas pemulihan', 'dukungan kesehatan mental', 'health.vz.gay'],
   },
   'health:checkin': {
     key: 'checkin',
     portal: 'health',
     path: '/checkin',
-    title: 'Check-in Harian Tidur, Hidrasi & Pemulihan | VZ Health',
-    ogHeadline: 'Jurnal Check-in Harian Tidur, Hidrasi, Denyut Nadi & Kebiasaan Pulih',
+    title: 'Check-in Fisik & Jurnal Emosi Harian | VZ Health',
+    ogHeadline: 'Check-in Tidur, Hidrasi, Jurnal Emosi, Pemicu Stres & Afirmasi',
     description:
-      'Pantau jam tidur, asupan air, denyut jantung istirahat (RHR), suasana hati, tingkat stres, dan kebiasaan pemulihan harian secara konsisten di health.vz.gay.',
-    keywords: ['jurnal kesehatan harian', 'pelacak tidur hidrasi', 'check-in pemulihan', 'health.vz.gay'],
+      'Pantau tidur, hidrasi, denyut nadi istirahat, tag emosi, pemicu stres, afirmasi harian, dan kebiasaan pemulihan fisik-mental secara bebas di health.vz.gay.',
+    keywords: ['jurnal emosi harian', 'pelacak stres dan tidur', 'afirmasi harian', 'health.vz.gay'],
   },
   'health:directory': {
     key: 'directory',
     portal: 'health',
     path: '/directory',
-    title: 'Direktori Kontak Darurat & Layanan Kesehatan | VZ Health',
-    ogHeadline: 'Direktori Layanan Darurat Medis 119, Konseling Kemenkes & BPJS 165',
+    title: 'Direktori Krisis Psikologis & Darurat Medis | VZ Health',
+    ogHeadline: 'Konseling Jiwa Healing119, SEJIWA, Into The Light & Darurat 119/112',
     description:
-      'Akses cepat nomor darurat medis PSC 119 Kemenkes RI, 112 Nasional, konseling kesehatan jiwa Healing119, dan BPJS Kesehatan Care Center 165 di health.vz.gay.',
-    keywords: ['PSC 119 Kemenkes', 'nomor darurat kesehatan', 'Healing 119', 'BPJS 165', 'health.vz.gay'],
+      'Akses cepat konseling kesehatan jiwa Kemenkes (healing119.id 119 ext. 8), SEJIWA/HIMPSI, Into The Light, SAPA 129, PSC 119, 112 Nasional, dan BPJS 165.',
+    keywords: ['Healing 119', 'konseling psikologi gratis', 'PSC 119 Kemenkes', 'SAPA 129', 'health.vz.gay'],
   },
   'fit:changelog': {
     key: 'changelog',
@@ -215,7 +234,7 @@ const PAGE_SEO_CATALOG: Record<string, PageSeoEntry> = {
     title: `Changelog Pengembangan (${CURRENT_DEV_VERSION}) | VZ Fit & Health`,
     ogHeadline: `Riwayat Rilis & Changelog Pengembangan (${CURRENT_DEV_VERSION})`,
     description:
-      'Catatan rilis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.5.0-dev) platform 2-in-1 VZ Fit (fit.vz.gay) & VZ Health di ekosistem vz.gay.',
+      'Catatan rilis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.6.0-dev) platform 2-in-1 VZ Fit (fit.vz.gay) & VZ Health di ekosistem vz.gay.',
     keywords: ['changelog VZ Fit', 'changelog VZ Health', CURRENT_DEV_VERSION, 'fit.vz.gay', 'health.vz.gay'],
   },
   'health:changelog': {
@@ -225,7 +244,7 @@ const PAGE_SEO_CATALOG: Record<string, PageSeoEntry> = {
     title: `Changelog Pengembangan (${CURRENT_DEV_VERSION}) | VZ Health & Fit`,
     ogHeadline: `Riwayat Rilis & Changelog Pengembangan (${CURRENT_DEV_VERSION})`,
     description:
-      'Catatan rilis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.5.0-dev) platform 2-in-1 VZ Health (health.vz.gay) & VZ Fit di ekosistem vz.gay.',
+      'Catatan rilis dan riwayat versi pengembangan (v0.1.0-dev s.d. v0.6.0-dev) platform 2-in-1 VZ Health (health.vz.gay) & VZ Fit di ekosistem vz.gay.',
     keywords: ['changelog VZ Health', 'changelog VZ Fit', CURRENT_DEV_VERSION, 'health.vz.gay', 'fit.vz.gay'],
   },
 };
@@ -430,11 +449,12 @@ export function buildLlmsTxt(activeHost: PortalHost = FIT_HOST): string {
   - [Daily Workouts & Millisecond Stopwatch (/workouts)](https://fit.vz.gay/workouts): MET-calibrated workout log & drift-free millisecond interval stopwatch (MM:SS.mmm).
   - [Connectors, GPX & Nutrition (/connectors)](https://fit.vz.gay/connectors): Strava, Google Fit, Garmin, Apple Health, Fitbit, VZ Green connectors with AES-256-GCM encrypted credentials vault, real Haversine .gpx route parser, and Nusantara macro + food CO2e estimator.
   - [Sports Community (/community)](https://fit.vz.gay/community): Chronological public sports timeline with cheers and threaded replies.
-- [VZ Health Overview (health.vz.gay)](https://health.vz.gay/): Hub overview & respiratory air readiness.
-  - [Official Health RSS (/feeds)](https://health.vz.gay/feeds): Server-side SSRF-safe RSS/Atom aggregator (Kemenkes RI Sehat Negeriku, Antara Kesehatan, WHO, NIH MedlinePlus, CDC).
-  - [Recovery Timeline (/recovery)](https://health.vz.gay/recovery): Chronological public recovery & wellness support community with anonymous posting and peer encouragement.
-  - [Daily Wellness Check-in (/checkin)](https://health.vz.gay/checkin): Personal sleep, hydration, resting HR, mood, stress, and rehab habit tracker.
-  - [Official Health Directory (/directory)](https://health.vz.gay/directory): Indonesian emergency medical hotlines (119 PSC, 112, Kemenkes Mental Health, BPJS 165) and clinical disclaimer.
+- [VZ Health Overview (health.vz.gay)](https://health.vz.gay/): Holistic physical & mental health hub with respiratory air readiness.
+  - [Mental Wellness, Breathing & Screening (/mental)](https://health.vz.gay/mental): Guided breathing (Box 4-4-4-4, 4-7-8, 4-6), 5-4-3-2-1 sensory grounding, and non-diagnostic PHQ-9 & GAD-7 self-screeners with crisis safety routing (guest-accessible with automatic Akun VZ linking).
+  - [Daily Physical Check-in & Emotion Journal (/checkin)](https://health.vz.gay/checkin): Personal sleep, hydration, resting HR, emotion tags, stress triggers, daily affirmations, and physical-mental care habits.
+  - [Recovery Timeline & Anonymous Support (/recovery)](https://health.vz.gay/recovery): Chronological peer recovery & anonymous mental support community with optional content notes and encouragement reactions.
+  - [Official Physical & Mental Health RSS (/feeds)](https://health.vz.gay/feeds): Server-side SSRF-safe RSS/Atom aggregator (Kemenkes RI Sehat Negeriku, Antara Kesehatan, WHO, NIMH Mental Health, NIH MedlinePlus, CDC).
+  - [Psychological Crisis & Medical Directory (/directory)](https://health.vz.gay/directory): Verified Indonesian psychological crisis & counseling hotlines (healing119.id 119 ext. 8, SEJIWA/HIMPSI, Into The Light, SAPA 129) and medical emergency lines (PSC 119, 112, BPJS 165).
 - [Development Changelog (/changelog)](${primaryOrigin}/changelog): SemVer release history from v0.1.0-dev to ${CURRENT_DEV_VERSION}.
 
 ## Public Discovery & Machine-Readable Endpoints
@@ -511,29 +531,35 @@ export function buildLlmsFullTxt(activeHost: PortalHost = FIT_HOST): string {
 
 ---
 
-## 4. VZ Health (health.vz.gay) — Public Health & Recovery Specification
+## 4. VZ Health (health.vz.gay) — Physical & Mental Health Specification
 
-### 4.1 SSRF-Safe Official Health RSS Aggregator (\`/feeds\` & \`GET /api/health-feeds\`)
-Locked server-side allowlist of official public health & medical portals:
+### 4.1 Mental Wellness Hub (\`/mental\`)
+- Guided breathing protocols (Box 4-4-4-4, 4-7-8 Relaxation, 4-6 Resonance) with drift-free timers and \`prefers-reduced-motion\` support.
+- Interactive 5-4-3-2-1 sensory grounding exercise.
+- Non-diagnostic PHQ-9 (0–27) and GAD-7 (0–21) self-screenings with explicit severity labels, automatic crisis banner (if PHQ-9 item #9 > 0 or severe threshold), and local guest persistence that auto-links to Akun VZ upon login.
+
+### 4.2 SSRF-Safe Official Physical & Mental Health RSS Aggregator (\`/feeds\` & \`GET /api/health-feeds\`)
+Locked server-side allowlist of official public health & mental health portals:
 1. **Kementerian Kesehatan RI — Sehat Negeriku** (\`https://sehatnegeriku.kemkes.go.id/feed/\`)
 2. **Antara News Kesehatan** (\`https://www.antaranews.com/rss/kesehatan.xml\`)
 3. **World Health Organization (WHO)** (\`https://www.who.int/rss-feeds/news-english.xml\`)
 4. **NIH MedlinePlus Health News** (\`https://medlineplus.gov/feeds/whatsnew.xml\`)
 5. **CDC Public Health Media** (\`https://tools.cdc.gov/api/v2/resources/media/132608.rss\`)
+6. **NIMH (NIH) Mental Health Science Updates** (\`https://www.nimh.nih.gov/site-info/rss-feeds/science-updates.xml\`)
 
-### 4.2 Recovery & Wellness Community Timeline (\`/recovery\`)
-- Chronological open peer-support space for Injury Rehab, Mental Wellness, Post-Illness Recovery, Healthy Habits, and General Support with optional Anonymous posting and peer encouragement reactions.
+### 4.3 Recovery & Anonymous Mental Support Timeline (\`/recovery\`)
+- Chronological open peer-support space for Mental Vent Space, Anxiety & Burnout, Mental Wellness, Injury Rehab, Post-Illness Recovery, Healthy Habits, and General Support with 1-click Anonymous mode, optional content notes, and peer encouragement reactions.
 
-### 4.3 Personal Daily Wellness Check-in (\`/checkin\`) & Emergency Directory (\`/directory\`)
-- Daily check-in tracks sleep hours, hydration glasses, resting heart rate (bpm), mood score (1–5), stress score (1–5), and rehab habit checklist.
-- Verified Indonesian public health hotlines: PSC 119 Kemenkes, 112 National Emergency, Layanan Kesehatan Jiwa Kemenkes (healing119.id), BPJS Kesehatan Care Center 165.
+### 4.4 Daily Physical Check-in & Emotion Journal (\`/checkin\`) & Crisis Directory (\`/directory\`)
+- Daily check-in tracks sleep hours, hydration glasses, resting heart rate (bpm), mood score (1–5), stress score (1–5), emotion tags, stress triggers, daily affirmations, and physical-mental care habits (open to guests locally, auto-linked on Akun VZ login).
+- Verified Indonesian psychological crisis & emergency medical hotlines: Kemenkes Mental Health (healing119.id — 119 ext. 8), SEJIWA/HIMPSI, Into The Light Indonesia, SAPA 129, PSC 119, 112 National Emergency, and BPJS Care Center 165.
 
 ---
 
 ## 5. Development Changelog & API Reference
 - \`GET /changelog\` — SemVer release history (\`v0.1.0-dev\` through \`${CURRENT_DEV_VERSION}\`)
 - \`GET /api/auth/session\` & \`DELETE /api/auth/session\` — Akun VZ ES256/RS256 session verification & cache purge
-- \`GET /api/og?portal=fit|health&page=overview|bmi|workouts|connectors|community|feeds|recovery|checkin|directory|changelog\` — Dynamic 1200×630 PNG social card generator
+- \`GET /api/og?portal=fit|health&page=overview|bmi|workouts|connectors|community|mental|feeds|recovery|checkin|directory|changelog\` — Dynamic 1200×630 PNG social card generator
 - \`GET /api/icon?portal=fit|health\` — Adaptive VZ monogram SVG icon
 - \`GET /api/environment?city=jakarta|bandung|surabaya|yogyakarta|denpasar|semarang|makassar|medan\`
 - \`GET /api/health-feeds?refresh=1\`
